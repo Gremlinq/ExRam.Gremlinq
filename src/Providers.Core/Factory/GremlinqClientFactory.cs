@@ -332,7 +332,7 @@ namespace ExRam.Gremlinq.Providers.Core
                         catch (Exception ex)
                         {
                             environment.Logger
-                                .LogError(ex, "Execution of Gremlin query {executionId} failed.", context.ExecutionId);
+                                .LogQueryFailed(environment.Options.GetValue(GremlinqOption.QueryFailureLogLevel), ex, context.ExecutionId);
 
                             throw;
                         }

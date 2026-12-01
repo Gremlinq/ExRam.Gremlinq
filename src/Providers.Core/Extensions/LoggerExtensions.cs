@@ -17,5 +17,8 @@ namespace ExRam.Gremlinq.Providers.Core
 
         [LoggerMessage(EventId = 0, Message = "Execution of Gremlin query {executionId} was cancelled.")]
         public static partial void LogQueryCancelled(this ILogger logger, LogLevel level, Guid executionId);
+
+        [LoggerMessage(EventId = 0, Message = "Execution of Gremlin query {executionId} failed.")]
+        public static partial void LogQueryFailed(this ILogger logger, LogLevel level, Exception exception, Guid executionId);
     }
 }
