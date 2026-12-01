@@ -146,6 +146,11 @@ namespace ExRam.Gremlinq.Core
         public static readonly GremlinqOption<LogLevel> QueryLogLogLevel = Create(LogLevel.Debug);
 
         /// <summary>
+        /// The log level used when logging a failed query.
+        /// </summary>
+        public static readonly GremlinqOption<LogLevel> QueryFailureLogLevel = Create(LogLevel.Error);
+
+        /// <summary>
         /// Controls how much detail is included when logging queries.
         /// </summary>
         public static readonly GremlinqOption<QueryLogVerbosity> QueryLogVerbosity = Create(Core.QueryLogVerbosity.QueryOnly);
