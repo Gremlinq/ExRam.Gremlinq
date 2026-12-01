@@ -72,6 +72,24 @@ namespace ExRam.Gremlinq.Providers.Core.Tests
         }
 
         [Fact]
+        public async Task Failed_query_is_logged_at_a_configured_failure_log_level()
+        {
+            var logger = new CollectingLogger();
+            var context = CreateContext(logger, options => options
+                .SetValue(GremlinqOption.QueryFailureLogLevel, LogLevel.Warning));
+
+            var execution = () => Execute(context, AsyncEnumerableEx.Throw<ResponseMessage<List<object>>>(new DivideByZeroException()), TestContext.Current.CancellationToken);
+
+            await execution
+                .Should()
+                .ThrowAsync<GremlinQueryExecutionException>();
+
+            logger.Entries
+                .Should()
+                .Equal((LogLevel.Warning, $"Execution of Gremlin query {context.ExecutionId} failed."));
+        }
+
+        [Fact]
         public async Task Query_cancelled_while_its_token_is_not_is_logged_as_an_error()
         {
             var logger = new CollectingLogger();
@@ -86,6 +104,24 @@ namespace ExRam.Gremlinq.Providers.Core.Tests
             logger.Entries
                 .Should()
                 .Equal((LogLevel.Error, $"Execution of Gremlin query {context.ExecutionId} failed."));
+        }
+
+        [Fact]
+        public async Task Query_cancelled_while_its_token_is_not_is_logged_at_a_configured_failure_log_level()
+        {
+            var logger = new CollectingLogger();
+            var context = CreateContext(logger, options => options
+                .SetValue(GremlinqOption.QueryFailureLogLevel, LogLevel.Warning));
+
+            var execution = () => Execute(context, AsyncEnumerableEx.Throw<ResponseMessage<List<object>>>(new TaskCanceledException()), TestContext.Current.CancellationToken);
+
+            await execution
+                .Should()
+                .ThrowAsync<OperationCanceledException>();
+
+            logger.Entries
+                .Should()
+                .Equal((LogLevel.Warning, $"Execution of Gremlin query {context.ExecutionId} failed."));
         }
 
         [Fact]
@@ -113,6 +149,20 @@ namespace ExRam.Gremlinq.Providers.Core.Tests
             logger.Entries
                 .Should()
                 .Equal((LogLevel.Information, $"Execution of Gremlin query {context.ExecutionId} was cancelled."));
+        }
+
+        [Fact]
+        public async Task Query_cancelled_through_its_token_is_not_logged_at_the_failure_log_level()
+        {
+            var logger = new CollectingLogger();
+            var context = CreateContext(logger, options => options
+                .SetValue(GremlinqOption.QueryFailureLogLevel, LogLevel.Warning));
+
+            await Cancel(context);
+
+            logger.Entries
+                .Should()
+                .Equal((LogLevel.Debug, $"Execution of Gremlin query {context.ExecutionId} was cancelled."));
         }
 
         private static async Task Cancel(GremlinQueryExecutionContext context)
