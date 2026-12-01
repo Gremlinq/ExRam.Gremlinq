@@ -87,7 +87,8 @@ namespace ExRam.Gremlinq.Core.AspNet.Tests
                     .AddInMemoryCollection(new Dictionary<string, string?>
                     {
                         { "Gremlinq:QueryLogging:Verbosity", "IncludeBindings" },
-                        { "Gremlinq:QueryLogging:LogLevel", "Warning" }
+                        { "Gremlinq:QueryLogging:LogLevel", "Warning" },
+                        { "Gremlinq:QueryLogging:FailureLogLevel", "Information" }
                     })
                     .Build())
                 .AddGremlinq(_ => { })
@@ -99,6 +100,7 @@ namespace ExRam.Gremlinq.Core.AspNet.Tests
 
             options.GetValue(GremlinqOption.QueryLogVerbosity).Should().Be(QueryLogVerbosity.IncludeBindings);
             options.GetValue(GremlinqOption.QueryLogLogLevel).Should().Be(LogLevel.Warning);
+            options.GetValue(GremlinqOption.QueryFailureLogLevel).Should().Be(LogLevel.Information);
         }
 
         private class NoOpTransformation : IGremlinQuerySourceTransformation
