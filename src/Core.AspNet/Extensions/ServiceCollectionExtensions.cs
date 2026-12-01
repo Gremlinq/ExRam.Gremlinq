@@ -94,6 +94,9 @@ namespace ExRam.Gremlinq.Core.AspNet
                                         if (Enum.TryParse<LogLevel>(loggingSection[$"{nameof(LogLevel)}"], out var logLevel))
                                             options = options.SetValue(GremlinqOption.QueryLogLogLevel, logLevel);
 
+                                        if (Enum.TryParse<LogLevel>(loggingSection["FailureLogLevel"], out var failureLogLevel))
+                                            options = options.SetValue(GremlinqOption.QueryFailureLogLevel, failureLogLevel);
+
                                         return options;
                                     });
                             }
