@@ -58,10 +58,14 @@ git checkout "$new_branch"
 git commit --amend --no-edit -S
 
 # 'git rebase <upstream> <branch>' checks out <branch> first, so this also returns us to
-# the branch we started on.
-git rebase "$new_branch" "$current_branch" -Xtheirs
+# the branch we started on. '-S' signs the follow-up preview commit it replays, which nbgv
+# created unsigned, whatever 'commit.gpgsign' says.
+git rebase -S "$new_branch" "$current_branch" -Xtheirs
 
-git tag "$new_branch" "$new_branch"
+# A lightweight tag, like every release tag before it; the commit it points at is signed.
+# 'tag.gpgsign true' in the caller's git config would otherwise turn it into a signed
+# annotated tag, which needs a message and fails here, after both version commits exist.
+git -c tag.gpgsign=false tag "$new_branch" "$new_branch"
 git branch -d "$new_branch"
 
 echo "Tag created: $new_branch"

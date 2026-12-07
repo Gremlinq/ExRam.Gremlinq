@@ -58,6 +58,13 @@ for state in rebase-merge rebase-apply; do
     fi
 done
 
+# The commit of the texts and both version commits are signed with '-S', with the SSH key
+# set up for signing. One that is not in the agent otherwise shows up only at the first of
+# those commits. 'commit-tree' signs a commit object without
+# moving any ref; the object is left unreferenced.
+git commit-tree -S -m "Signing check" "HEAD^{tree}" </dev/null >/dev/null 2>&1 \
+    || fail "Cannot sign a commit. Add the SSH signing key to the agent first: ssh-add <key>"
+
 version="$(nbgv get-version --format json | jq -r '.SimpleVersion')"
 
 if git rev-parse --verify --quiet "refs/tags/$version" >/dev/null; then

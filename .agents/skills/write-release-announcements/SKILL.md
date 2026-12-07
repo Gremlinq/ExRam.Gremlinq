@@ -60,7 +60,8 @@ That is why this skill commits its own output rather than leaving it staged.
 5. Run `scripts/check-lengths.sh releases/<version>` and fix what it reports. Missing
    release notes fail it; a missing channel text is only reported, for the case where the
    user declined it. A Discord text over 2000 characters is rejected by Discord outright.
-6. Commit: `git add releases/<version> && git commit -m "Add release notes and announcements for <version>"`.
+6. Commit: `git add releases/<version> && git commit -S -m "Add release notes and announcements for <version>"`.
+   Signed, like every commit on the release branches, whatever `commit.gpgsign` says.
    When only `release-notes.md` was written, say so: `"Add release notes for <version>"`.
 
 ## Curation is not automatic

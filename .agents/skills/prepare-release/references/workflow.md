@@ -7,7 +7,10 @@ Verifies `nbgv`, `git`, `jq` and an authenticated `gh` -- the last two because
 that the working tree is clean, that a GitHub remote exists, and that the tag for the
 version about to be released does not already exist. That last check matters: creating an
 existing tag fails halfway through `prepare.sh`, after the version commits have been made,
-leaving the branch in a state that has to be unwound by hand.
+leaving the branch in a state that has to be unwound by hand. It also signs a commit
+object with `git commit-tree -S`, which moves no ref: the texts and both version commits
+are signed with the SSH key set up for signing, and one that is not in the agent would
+otherwise fail only at the first of them.
 
 Prints `remote=`, `branch=` and `version=` on success.
 
@@ -21,10 +24,15 @@ Prints `remote=`, `branch=` and `version=` on success.
    `version.json`'s `release.versionIncrement`, which is `build` and stays `build`: a minor
    or major bump belongs in the pull request that changes the public API, not here.
 2. Checks out that branch and amends its commit with `-S`. Signed commits are required on
-   the release branches, and the commit nbgv creates is not signed.
-3. `git rebase <new branch> <current branch> -Xtheirs`, which also returns to the branch
-   we started on.
-4. Tags the release commit with the version and deletes the temporary branch.
+   the release branches, and the commits nbgv creates are not signed. Every commit is
+   signed with an explicit `-S`, so the scripts work without `commit.gpgsign` in the git
+   config.
+3. `git rebase -S <new branch> <current branch> -Xtheirs`, which also returns to the branch
+   we started on, and signs the follow-up commit it replays.
+4. Tags the release commit with the version and deletes the temporary branch. The tag is
+   lightweight, like every release tag before it, and the script makes it so with
+   `-c tag.gpgsign=false`: with `tag.gpgsign true` in the git config, a plain `git tag`
+   would become a signed annotated tag, which needs a message and fails here.
 
 **The tag points at the earlier of the two version commits.** Everything the release
 pipeline reads out of the repository -- `releases/<version>/release-notes.md` and the
