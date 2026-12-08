@@ -100,8 +100,9 @@ than padded prose:
 - The repository and the git remote pointing at it are resolved dynamically by
   `scripts/prerequisites.sh` (via `gh repo view` and by matching a `github.com` remote);
   do not hardcode either. This skill is shared with other repositories in the same family
-  (e.g. Gremlinq.Extensions, via a symlink into `.claude/skills`) and must not assume it is
-  running in ExRam.Gremlinq specifically.
+  (Gremlinq.Extensions uses it from its submodule, `submodules/ExRam.Gremlinq/.agents/skills/`,
+  for PRs of both repositories) and must not assume it is running in ExRam.Gremlinq
+  specifically.
 - The base branch is the current release branch (`14.x` at the time of writing), resolved
   by `scripts/prerequisites.sh`. Do not assume `main`.
 - Write the body to a file and pass `--body-file`. Inline `--body` mangles multi-line

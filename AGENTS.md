@@ -32,10 +32,9 @@ git config core.symlinks true
 rm .claude/skills && git checkout -- .claude/skills
 ```
 
-`CLAUDE.md` deliberately is **not** a symlink for the same reason. It is a regular file
-containing the single line `@AGENTS.md`, which is Claude Code's documented way to import
-another instruction file and works regardless of `core.symlinks` and of the operating
-system.
+There is no `CLAUDE.md`: Claude Code (v2.1.277 and later) reads `AGENTS.md` directly, as do
+the other agent tools. Do not add one: as long as a `CLAUDE.md` exists in a directory or above
+it, Claude Code reads that file instead of `AGENTS.md`.
 
 ## Build Instructions
 
