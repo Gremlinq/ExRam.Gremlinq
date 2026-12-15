@@ -129,6 +129,17 @@ namespace ExRam.Gremlinq.Core.Tests
             .BeSameAs(DiscardStep.Instance);
 
         [Fact]
+        public void Discard_adds_NoneStep_for_a_range_from_TinkerPop_3_7_7_to_3_8_2() => _g
+            .ConfigureEnvironment(environment => environment
+                .ConfigureServerCompatibilityRange(_ => VersionRange.From(TinkerPopVersions.V3_7_7, TinkerPopVersions.V3_8_2)))
+            .V()
+            .Discard()
+            .AsAdmin()
+            .Steps[^1]
+            .Should()
+            .BeSameAs(NoneStep.Instance);
+
+        [Fact]
         public void Disjoint_labels_serialize_as_discard_from_TinkerPop_3_8()
         {
             var query = _g

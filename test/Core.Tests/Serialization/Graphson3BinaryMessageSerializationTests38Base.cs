@@ -4,8 +4,7 @@ namespace ExRam.Gremlinq.Core.Tests
 {
     /// <summary>
     /// What a GraphSON 3 writer sends where TinkerPop 3.8 writes a type in another form than 3.7, for a server from TinkerPop 3.8
-    /// on, answering like <see cref="Graphson3BinaryMessageSerializationTests38"/>, the leaf that owns the snapshots. A range that
-    /// spans both is sent the 3.7 form, which <see cref="Graphson3BinaryMessageSerializationTests37To38"/> verifies. The
+    /// on, answering like <see cref="Graphson3BinaryMessageSerializationTests38"/>, the leaf that owns the snapshots. The
     /// fixture sets the range to 3.8.2.
     /// </summary>
     public abstract class Graphson3BinaryMessageSerializationTests38Base : GremlinqTestBase
