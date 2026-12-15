@@ -608,6 +608,58 @@ namespace ExRam.Gremlinq.Core.Tests
             .Should()
             .BeSameAs(Projection.Value);
 
+        [Fact]
+        public void Fail_projects_to_Empty() => _g
+            .V<RichVertex>()
+            .Fail()
+            .ToTraversal()
+            .Projection
+            .Should()
+            .BeSameAs(Projection.Empty);
+
+        [Fact]
+        public void Fail_of_an_untyped_query_projects_to_Empty() => ((IGremlinQueryBase)_g
+            .V<RichVertex>())
+            .Fail("x")
+            .ToTraversal()
+            .Projection
+            .Should()
+            .BeSameAs(Projection.Empty);
+
+        [Fact]
+        public Task Fail_leaves_the_outer_projection_out_of_the_query() => Verify(_g
+            .V<RichVertex>()
+            .Fail("x")
+            .Debug());
+
+        [Fact]
+        public Task Coalesce_with_a_failing_branch_keeps_the_outer_projection() => Verify(_g
+            .V<RichVertex>()
+            .Coalesce(
+                __ => __.Out().OfType<RichVertex>(),
+                __ => __.Fail())
+            .Debug());
+
+        [Fact]
+        public Task Union_with_a_failing_branch_keeps_the_outer_projection() => Verify(_g
+            .V<RichVertex>()
+            .Union(
+                __ => __.Out().OfType<RichVertex>(),
+                __ => __.Fail())
+            .Debug());
+
+        [Fact]
+        public void Optional_with_a_failing_branch_projects_to_Empty() => _g
+            .V<RichVertex>()
+            .Optional(__ => __
+                .Fail()
+                .AsAdmin()
+                .ChangeQueryType<IVertexGremlinQuery<RichVertex>>())
+            .ToTraversal()
+            .Projection
+            .Should()
+            .BeSameAs(Projection.Empty);
+
         private interface IUnsupportedQuery : IStartGremlinQuery
         {
         }
