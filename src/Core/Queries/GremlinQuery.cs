@@ -962,8 +962,8 @@ namespace ExRam.Gremlinq.Core
             .Build(static (builder, continuedTraversal) => builder
                 .AddStep(new OptionalStep(continuedTraversal))
                 .WithNewProjection(
-                    static (projection, otherProjection) => projection.Lowest(otherProjection),
-                    continuedTraversal.Projection)
+                    static (projection, branch) => projection.Lowest(branch),
+                    continuedTraversal)
                 .BuildAs<TTargetQuery>());
 
         private GremlinQuery<T1, T2, T3, T4> Or<TState>(Func<GremlinQuery<T1, T2, T3, T4>, TState, IGremlinQueryBase> continuation1, Func<GremlinQuery<T1, T2, T3, T4>, TState, IGremlinQueryBase> continuation2, TState state) => this
