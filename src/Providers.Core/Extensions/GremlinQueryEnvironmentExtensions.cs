@@ -51,7 +51,7 @@ namespace ExRam.Gremlinq.Providers.Core
                 .ConfigureSerializer(serializer => serializer
                     .Add(Create<RequestMessage, TBinaryMessage>((message, env, _, _) =>
                     {
-                        var writer = env.ServerCompatibilityRange.IsAtLeast(TinkerPopVersions.V3_8_0)
+                        var writer = env.ServerCompatibilityRange.LowestIsAtLeast(TinkerPopVersions.V3_8_0)
                             ? tinkerPop38Writer
                             : tinkerPop37Writer;
 

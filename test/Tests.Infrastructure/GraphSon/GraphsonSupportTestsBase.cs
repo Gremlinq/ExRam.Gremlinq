@@ -1477,10 +1477,10 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
         // TinkerPop's Byte is signed (TINKERPOP-3161): a server answers a gx:Byte of 200 with -56.
         // Gremlin.Net 3.8 follows that and reads a gx:Byte as an sbyte. For a server below 3.8 a
         // gx:Byte stays a byte, as it always was: an object or an IComparable is given a byte, or,
-        // where the number is negative, its bare @value, a long. Once the lowest version of the
-        // compatibility range is 3.8, they are given an sbyte. A range that spans both reads as
-        // below 3.8. An sbyte that is asked for reads either from the number, and so does a byte,
-        // which declines a negative one at every level.
+        // where the number is negative, its bare @value, a long. Once the highest version of the
+        // compatibility range is 3.8, they are given an sbyte: the highest version decides how an
+        // answer is read, so a range that spans both reads as 3.8. An sbyte that is asked for reads
+        // either from the number, and so does a byte, which declines a negative one at every level.
         [Fact]
         public virtual SettingsTask Byte_from_negative_typed_Byte() => VerifyAttempt<byte>("""{ "@type": "gx:Byte", "@value": -56 }""");
 

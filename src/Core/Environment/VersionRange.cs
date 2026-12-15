@@ -46,10 +46,16 @@ namespace ExRam.Gremlinq.Core
         public Version Highest => _highest ?? throw UninitializedStruct();
 
         /// <summary>
-        /// Whether <see cref="Lowest"/>, and with it every version of the range, is at least the major and minor version of
-        /// <paramref name="version"/>.
+        /// Whether <see cref="Lowest"/> is at least <paramref name="version"/>. The versions are compared as a whole; a missing
+        /// component counts as 0.
         /// </summary>
-        internal bool IsAtLeast(Version version) => CompareMajorAndMinor(Lowest, version) >= 0;
+        internal bool LowestIsAtLeast(Version version) => Compare(Lowest, version) >= 0;
+
+        /// <summary>
+        /// Whether <see cref="Highest"/> is at least <paramref name="version"/>. The versions are compared as a whole; a missing
+        /// component counts as 0.
+        /// </summary>
+        internal bool HighestIsAtLeast(Version version) => Compare(Highest, version) >= 0;
 
         /// <inheritdoc />
         public override bool Equals(object? obj) => obj is VersionRange compatibility && Equals(compatibility);
@@ -66,6 +72,7 @@ namespace ExRam.Gremlinq.Core
         /// <summary>Tests two <see cref="VersionRange"/> instances for inequality.</summary>
         public static bool operator !=(VersionRange left, VersionRange right) => !(left == right);
 
-        private static int CompareMajorAndMinor(Version left, Version right) => (left.Major, left.Minor).CompareTo((right.Major, right.Minor));
+        private static int Compare(Version left, Version right) => (left.Major, left.Minor, Math.Max(left.Build, 0), Math.Max(left.Revision, 0))
+            .CompareTo((right.Major, right.Minor, Math.Max(right.Build, 0), Math.Max(right.Revision, 0)));
     }
 }

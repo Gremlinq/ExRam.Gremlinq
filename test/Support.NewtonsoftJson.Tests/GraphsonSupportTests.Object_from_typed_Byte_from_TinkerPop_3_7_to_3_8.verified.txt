@@ -1,5 +1,5 @@
 {
   Success: true,
-  Type: byte,
+  Type: sbyte,
   Value: 5
 }
