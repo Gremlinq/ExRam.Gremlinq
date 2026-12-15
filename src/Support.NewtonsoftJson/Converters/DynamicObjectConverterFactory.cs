@@ -1,6 +1,5 @@
 using Newtonsoft.Json.Linq;
 using System.Dynamic;
-using System.Diagnostics.CodeAnalysis;
 using ExRam.Gremlinq.Core.Transformation;
 using ExRam.Gremlinq.Core;
 using System.Collections;
@@ -118,7 +117,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                 _environment = environment;
             }
 
-            bool IConverter<JObject, object>.TryConvert(JObject serialized, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out object? value)
+            bool IConverter<JObject, object>.TryConvert(JObject serialized, ITransformer defer, ITransformer recurse, out object? value)
             {
                 ArgumentNullException.ThrowIfNull(serialized);
                 ArgumentNullException.ThrowIfNull(defer);

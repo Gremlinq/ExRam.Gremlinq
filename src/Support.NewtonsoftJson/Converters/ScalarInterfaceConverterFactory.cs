@@ -1,5 +1,4 @@
 using Newtonsoft.Json.Linq;
-using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using ExRam.Gremlinq.Core.Transformation;
 using ExRam.Gremlinq.Core;

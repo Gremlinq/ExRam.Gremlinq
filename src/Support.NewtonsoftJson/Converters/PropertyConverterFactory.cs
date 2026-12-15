@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -39,7 +38,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                     .Compile();
             }
 
-            public bool TryConvert(JObject source, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TProperty? value)
+            public bool TryConvert(JObject source, ITransformer defer, ITransformer recurse, out TProperty? value)
             {
                 ArgumentNullException.ThrowIfNull(source);
                 ArgumentNullException.ThrowIfNull(defer);

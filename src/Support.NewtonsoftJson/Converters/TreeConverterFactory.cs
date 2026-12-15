@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Diagnostics.CodeAnalysis;
 
 using ExRam.Gremlinq.Core;
 using ExRam.Gremlinq.Core.Transformation;
@@ -21,7 +20,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                 _environment = environment;
             }
 
-            bool IConverter<JToken, TTree>.TryConvert(JToken source, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTree? value)
+            bool IConverter<JToken, TTree>.TryConvert(JToken source, ITransformer defer, ITransformer recurse, out TTree? value)
             {
                 ArgumentNullException.ThrowIfNull(source);
                 ArgumentNullException.ThrowIfNull(defer);

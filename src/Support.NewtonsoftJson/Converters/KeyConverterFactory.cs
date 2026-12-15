@@ -1,5 +1,4 @@
 using Newtonsoft.Json.Linq;
-using System.Diagnostics.CodeAnalysis;
 using ExRam.Gremlinq.Core.Transformation;
 using ExRam.Gremlinq.Core;
 
@@ -10,7 +9,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
         private sealed class KeyConverter<TSource> : IConverter<TSource, Key>
             where TSource : JToken
         {
-            bool IConverter<TSource, Key>.TryConvert(TSource serialized, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out Key value)
+            bool IConverter<TSource, Key>.TryConvert(TSource serialized, ITransformer defer, ITransformer recurse, out Key value)
             {
                 ArgumentNullException.ThrowIfNull(defer);
                 ArgumentNullException.ThrowIfNull(recurse);
