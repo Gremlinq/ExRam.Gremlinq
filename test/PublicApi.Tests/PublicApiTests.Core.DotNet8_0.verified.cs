@@ -1994,17 +1994,6 @@ namespace ExRam.Gremlinq.Core
         public static readonly System.Version V3_8_1;
         public static readonly System.Version V3_8_2;
     }
-    public static class TransformerClassExtensions
-    {
-        public static ExRam.Gremlinq.Core.TransformerClassExtensions.TryTransformToBuilder<TTarget> TryTransformTo<TTarget>(this ExRam.Gremlinq.Core.Transformation.ITransformer transformer)
-            where TTarget :  class { }
-        public readonly struct TryTransformToBuilder<TTarget>
-            where TTarget :  class
-        {
-            public TryTransformToBuilder(ExRam.Gremlinq.Core.Transformation.ITransformer transformer) { }
-            public TTarget? From<TSource>(TSource source, ExRam.Gremlinq.Core.IGremlinQueryEnvironment environment) { }
-        }
-    }
     public static class TransformerExtensions
     {
         public static ExRam.Gremlinq.Core.TransformerExtensions.TransformToBuilder<TTarget> TransformTo<TTarget>(this ExRam.Gremlinq.Core.Transformation.ITransformer transformer) { }
@@ -2012,17 +2001,7 @@ namespace ExRam.Gremlinq.Core
         {
             public TransformToBuilder(ExRam.Gremlinq.Core.Transformation.ITransformer transformer) { }
             public TTarget From<TSource>(TSource source, ExRam.Gremlinq.Core.IGremlinQueryEnvironment environment) { }
-        }
-    }
-    public static class TransformerStructExtensions
-    {
-        public static ExRam.Gremlinq.Core.TransformerStructExtensions.TryTransformToBuilder<TTarget> TryTransformTo<TTarget>(this ExRam.Gremlinq.Core.Transformation.ITransformer transformer)
-            where TTarget :  struct { }
-        public readonly struct TryTransformToBuilder<TTarget>
-            where TTarget :  struct
-        {
-            public TryTransformToBuilder(ExRam.Gremlinq.Core.Transformation.ITransformer transformer) { }
-            public TTarget? From<TSource>(TSource source, ExRam.Gremlinq.Core.IGremlinQueryEnvironment environment) { }
+            public bool TryFrom<TSource>(TSource source, ExRam.Gremlinq.Core.IGremlinQueryEnvironment environment, out TTarget? value) { }
         }
     }
     public readonly struct Traversal
@@ -3295,12 +3274,12 @@ namespace ExRam.Gremlinq.Core.Transformation
     }
     public interface IConverter<in TSource, TTarget>
     {
-        bool TryConvert(TSource source, ExRam.Gremlinq.Core.Transformation.ITransformer defer, ExRam.Gremlinq.Core.Transformation.ITransformer recurse, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out TTarget? value);
+        bool TryConvert(TSource source, ExRam.Gremlinq.Core.Transformation.ITransformer defer, ExRam.Gremlinq.Core.Transformation.ITransformer recurse, out TTarget? value);
     }
     public interface ITransformer
     {
         ExRam.Gremlinq.Core.Transformation.ITransformer Add(ExRam.Gremlinq.Core.Transformation.IConverterFactory converterFactory);
-        bool TryTransform<TSource, TTarget>(TSource source, ExRam.Gremlinq.Core.IGremlinQueryEnvironment environment, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out TTarget? value);
+        bool TryTransform<TSource, TTarget>(TSource source, ExRam.Gremlinq.Core.IGremlinQueryEnvironment environment, out TTarget? value);
     }
     public static class Transformer
     {
