@@ -48,17 +48,18 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                             foreach (var item1 in enumerable)
                                 yield return item1;
                         }
-                        // A null element is a null item, not an absent one, and this is the only place
-                        // that can say so: TryTransform reports a conversion to null as a failure, which
-                        // is indistinguishable from a converter declining. It is what a traverser
-                        // wrapping null has always yielded - a plain null just never got there.
-                        else if (source[i].Type == JTokenType.Null)
-                        {
-                            yield return default!;
-                        }
                         else if (recurse.TryTransform<JToken, TTargetItem>(source[i], environment, out var item2))
                         {
                             yield return item2!;
+                        }
+                        // A null element is a null item, not an absent one. Where the item type can
+                        // hold a null, the transformation has answered it with one above. Only a type
+                        // that cannot hold one declines it, and the item keeps its place with the
+                        // default of its type rather than being dropped. It is what a traverser
+                        // wrapping null has always yielded.
+                        else if (source[i].Type == JTokenType.Null)
+                        {
+                            yield return default!;
                         }
                     }
                 }
@@ -77,7 +78,11 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                         // arrive as a pair and neither half means anything without the other. A
                         // bulk nothing can read is not a bulk of one, it is an unknown count, and
                         // an item repeated an unknown number of times cannot be repeated at all.
-                        if ((setArray[i].Type == JTokenType.Null || recurse.TryTransform(setArray[i], environment, out element)) && recurse.TryTransform<JToken, int>(setArray[i + 1], environment, out var bulk))
+                        //
+                        // A null element is read like any other: where the item type can hold a null,
+                        // the transformation answers it with one, and where it cannot, the element is
+                        // the default of the item type, as in an array.
+                        if ((recurse.TryTransform(setArray[i], environment, out element) || setArray[i].Type == JTokenType.Null) && recurse.TryTransform<JToken, int>(setArray[i + 1], environment, out var bulk))
                         {
                             for (var j = 0; j < bulk; j++)
                                 yield return element!;

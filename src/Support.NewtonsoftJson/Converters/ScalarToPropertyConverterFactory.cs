@@ -7,6 +7,9 @@ using System.Reflection;
 
 namespace ExRam.Gremlinq.Support.NewtonsoftJson
 {
+    // Reads a property the caller asks for from a scalar, which is its value. A property never holds
+    // a null, so a scalar whose value is read as null is declined before a constructor is called. A
+    // JSON null asked for as a property never gets here: it is a null, not a property of one.
     internal sealed class ScalarToPropertyConverterFactory : IConverterFactory
     {
         private sealed class ScalarToPropertyConverter<TTargetProperty, TTargetPropertyValue> : IConverter<JValue, TTargetProperty>

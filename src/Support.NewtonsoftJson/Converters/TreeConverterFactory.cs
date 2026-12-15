@@ -43,6 +43,8 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
 
                         if (maybeItemObject is { } itemObject && itemObject.TryGetValue("key", out var keyToken) && itemObject.TryGetValue("value", out var valueToken))
                         {
+                            // A key cannot be null: an item whose key is null is left out, as one
+                            // whose key cannot be read is.
                             if (recurse.TryTransform(keyToken, _environment, out TKey? maybeSubKey) && maybeSubKey is { } subKey && recurse.TryTransform(valueToken, _environment, out TValue? subValue))
                                 dictionary[subKey] = subValue!;
                         }

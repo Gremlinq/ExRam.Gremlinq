@@ -608,9 +608,9 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
         public virtual SettingsTask Int_from_Bulk_set() => VerifyAttempt<int>(Typed_BulkSet);
 
         // A null in a bulk set is a null item repeated by its bulk, the same rule an array follows
-        // and for the same reason - TryTransform reporting a conversion to null as a failure, which
-        // is indistinguishable from a converter declining. Three, because the item type decides what
-        // the null becomes: null where one fits, and the cost of it where none does.
+        // and for the same reason - an item type that cannot hold a null declines it, and the item
+        // would be dropped. Three, because the item type decides what the null becomes: null where
+        // one fits, and the cost of it where none does.
         [Fact]
         public virtual SettingsTask Nullable_Ints_from_Bulk_set_with_null() => Verify<int?[]>(Typed_BulkSet_With_Null);
 
