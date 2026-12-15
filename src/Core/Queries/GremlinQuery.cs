@@ -259,6 +259,23 @@ namespace ExRam.Gremlinq.Core
                 .WithNewProjection(Projection.Value)
                 .BuildAuto<DateTimeOffset>());
 
+        private GremlinQuery<TTarget, object, object, IGremlinQueryBase> AsNumber<TTarget>(AsNumberStep step, string operatorName) => this
+            .Continue()
+            .Build(
+                static (builder, state) =>
+                {
+                    var range = builder.OuterQuery.Environment.ServerCompatibilityRange;
+
+                    if (!range.LowestIsAtLeast(TinkerPopVersions.V3_8_0))
+                        throw new NotSupportedException($"{state.operatorName}() needs a server of TinkerPop 3.8 or higher, which knows asNumber(). The lowest version of the server compatibility range ({range.Lowest} to {range.Highest}) is below 3.8. Configure a range from 3.8 on with ConfigureServerCompatibilityRange(…).");
+
+                    return builder
+                        .AddStep(state.step)
+                        .WithNewProjection(Projection.Value)
+                        .BuildAuto<TTarget>();
+                },
+                (step, operatorName));
+
         private GremlinQuery<int, object, object, IGremlinQueryBase> Length() => this
             .Continue()
             .Build(static builder => builder

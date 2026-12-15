@@ -2,6 +2,7 @@
 // ReSharper disable CoVariantArrayConversion
 using System.Collections.Immutable;
 using System.Linq.Expressions;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using ExRam.Gremlinq.Core.Execution;
 using ExRam.Gremlinq.Core.GraphElements;
@@ -870,6 +871,22 @@ namespace ExRam.Gremlinq.Core
         IStringGremlinQuery<string> IGremlinQueryBase.AsString() => AsString();
 
         IDateGremlinQuery<DateTimeOffset> IGremlinQueryBase.AsDate() => AsDate();
+
+        IGremlinQuery<sbyte> IGremlinQueryBase.AsSByte() => AsNumber<sbyte>(AsNumberStep.SByte, nameof(IGremlinQueryBase.AsSByte));
+
+        IGremlinQuery<short> IGremlinQueryBase.AsInt16() => AsNumber<short>(AsNumberStep.Int16, nameof(IGremlinQueryBase.AsInt16));
+
+        IGremlinQuery<int> IGremlinQueryBase.AsInt32() => AsNumber<int>(AsNumberStep.Int32, nameof(IGremlinQueryBase.AsInt32));
+
+        IGremlinQuery<long> IGremlinQueryBase.AsInt64() => AsNumber<long>(AsNumberStep.Int64, nameof(IGremlinQueryBase.AsInt64));
+
+        IGremlinQuery<float> IGremlinQueryBase.AsSingle() => AsNumber<float>(AsNumberStep.Single, nameof(IGremlinQueryBase.AsSingle));
+
+        IGremlinQuery<double> IGremlinQueryBase.AsDouble() => AsNumber<double>(AsNumberStep.Double, nameof(IGremlinQueryBase.AsDouble));
+
+        IGremlinQuery<BigInteger> IGremlinQueryBase.AsBigInteger() => AsNumber<BigInteger>(AsNumberStep.BigInteger, nameof(IGremlinQueryBase.AsBigInteger));
+
+        IGremlinQuery<decimal> IGremlinQueryBase.AsDecimal() => AsNumber<decimal>(AsNumberStep.Decimal, nameof(IGremlinQueryBase.AsDecimal));
 
         IDateGremlinQuery<T1> IDateGremlinQuery<T1>.Add(TimeSpan duration) => DateAdd(duration);
 

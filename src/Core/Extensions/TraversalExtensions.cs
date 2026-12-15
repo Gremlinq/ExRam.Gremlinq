@@ -246,7 +246,7 @@ namespace ExRam.Gremlinq.Core
             SelectColumnStep or SelectKeysStep => true,
 
             // String and date functions work on one element, whatever their scope.
-            AsStringStep or AsDateStep or DateAddStep or DateDiffStep => true,
+            AsStringStep or AsDateStep or AsNumberStep or DateAddStep or DateDiffStep => true,
             ConcatStringsStep or ConcatTraversalsStep or FormatStep or LengthStep or ReplaceStep or ReverseStep or SubstringStep => true,
             ToLowerStep or ToUpperStep or TrimStep or TrimStartStep or TrimEndStep => true,
 
