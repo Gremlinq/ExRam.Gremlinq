@@ -14,8 +14,6 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
         {
             private readonly IGremlinQueryEnvironment _environment;
 
-            private static readonly bool ValueCanBeNull = !typeof(TValue).IsValueType || Nullable.GetUnderlyingType(typeof(TValue)) is not null;
-
             protected MapConverter(IGremlinQueryEnvironment environment)
             {
                 _environment = environment;
@@ -45,19 +43,19 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                         // are the same key when longs are asked for.
                         //
                         // A null value is a value where the dictionary's values can hold a null, as
-                        // it is for a plain object, and the entry is kept with a null - never with
-                        // the JValue that holds it. TryTransform cannot answer a null, so it is the
-                        // dictionary that decides this, before anything reads the value, as an array
-                        // does for its items.
+                        // it is for a plain object: the transformation answers it with null, and the
+                        // entry is kept with a null - never with the JValue that holds it. Where the
+                        // values cannot hold a null, the transformation declines it, and the entry is
+                        // left out like any value that cannot be read, rather than given the default
+                        // of its type. A key cannot be null at all: an entry whose key is null is
+                        // left out, as one whose key cannot be read is.
                         for (var i = 0; i < mapArray.Count / 2; i++)
                         {
                             if (recurse.TryTransform(mapArray[i * 2], _environment, out TKey? maybeKey) && maybeKey is { } key)
                             {
                                 var entryToken = mapArray[i * 2 + 1];
 
-                                if (ValueCanBeNull && entryToken.IsNullValue())
-                                    dictionary[key] = default!;
-                                else if (recurse.TryTransform(entryToken, _environment, out TValue? entry))
+                                if (recurse.TryTransform(entryToken, _environment, out TValue? entry))
                                     dictionary[key] = entry!;
                                 else
                                     dictionary.Remove(key);
