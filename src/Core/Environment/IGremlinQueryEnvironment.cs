@@ -67,7 +67,8 @@ namespace ExRam.Gremlinq.Core
         IGremlinQueryEnvironment ConfigureExecutor(Func<IGremlinQueryExecutor, IGremlinQueryExecutor> executorTransformation);
 
         /// <summary>
-        /// Configures the range of TinkerPop versions the server understands by applying the specified transformation.
+        /// Configures the range of TinkerPop versions by which Gremlinq talks to the server (see <see cref="ServerCompatibilityRange"/>)
+        /// by applying the specified transformation.
         /// </summary>
         /// <param name="compatibilityTransformation">A function that transforms the current range.</param>
         IGremlinQueryEnvironment ConfigureServerCompatibilityRange(Func<VersionRange, VersionRange> compatibilityTransformation);
@@ -118,13 +119,15 @@ namespace ExRam.Gremlinq.Core
         IImmutableSet<Type> NativeTypes { get; }
 
         /// <summary>
-        /// Gets the range of TinkerPop versions the server understands. The environments Gremlinq creates start with
+        /// Gets the range of TinkerPop versions by which Gremlinq talks to the server: requests are written in the forms of its lowest
+        /// version, answers are read in the forms of its highest version. The environments Gremlinq creates start with
         /// <see cref="TinkerPopVersions.V3_7_1"/> to <see cref="TinkerPopVersions.V3_7_7"/>.
         /// Where TinkerPop 3.8 changed a step, Gremlinq generates the form before 3.8 as long as the lowest version of the range is
         /// below 3.8, and the 3.8 form once it is 3.8 or higher.
         /// Likewise, a <see cref="DateTimeOffset"/> is sent as <c>gx:OffsetDateTime</c> rather than <c>g:Date</c> once the lowest version
         /// is 3.8 or higher. How a server stores and compares the two depends on the server, so check this before moving the range of a
         /// graph that already holds dates to 3.8.
+        /// Versions are compared as a whole; a missing component counts as 0.
         /// </summary>
         VersionRange ServerCompatibilityRange { get; }
     }

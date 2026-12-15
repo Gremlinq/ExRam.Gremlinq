@@ -165,7 +165,7 @@ namespace ExRam.Gremlinq.Providers.Neptune
         }
 
         /// <summary>
-        /// Sets the range of TinkerPop versions the server understands (<see cref="IGremlinQueryEnvironment.ServerCompatibilityRange"/>)
+        /// Sets the range of TinkerPop versions by which Gremlinq talks to the server (<see cref="IGremlinQueryEnvironment.ServerCompatibilityRange"/>)
         /// to the one AWS documents in its <see href="https://docs.aws.amazon.com/neptune/latest/userguide/engine-releases.html">engine
         /// release notes</see> for the line of <paramref name="engineVersion"/>: TinkerPop 3.7.1 for the engines from 1.3.2.0 up to 1.4.x,
         /// and TinkerPop 3.8.0 to 3.8.1 for 1.5.x. Only the major and minor version of the engine select the line, except that a 1.3 engine

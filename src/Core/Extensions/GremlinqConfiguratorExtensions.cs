@@ -4,7 +4,7 @@ namespace ExRam.Gremlinq.Core
     public static class GremlinqConfiguratorExtensions
     {
         /// <summary>
-        /// Configures the range of TinkerPop versions the server understands (<see cref="IGremlinQueryEnvironment.ServerCompatibilityRange"/>)
+        /// Configures the range of TinkerPop versions by which Gremlinq talks to the server (<see cref="IGremlinQueryEnvironment.ServerCompatibilityRange"/>)
         /// by applying the specified transformation, as <see cref="IGremlinQueryEnvironment.ConfigureServerCompatibilityRange"/> does on
         /// the environment. The transformation is given the range set before it, a provider's default included, and takes precedence over it.
         /// Once the lowest version of the range is TinkerPop 3.8 or higher, a <see cref="DateTimeOffset"/> is sent as
