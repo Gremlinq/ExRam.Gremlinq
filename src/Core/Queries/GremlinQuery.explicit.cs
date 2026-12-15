@@ -382,7 +382,7 @@ namespace ExRam.Gremlinq.Core
 
         IGremlinQuery<object> IGremlinQueryBase.Drop() => Drop();
 
-        IGremlinQuery<object> IGremlinQueryBase.Fail(string? message) => Fail(message);
+        IGremlinQuery<object> IGremlinQueryBase.Fail(string? message) => Fail<IGremlinQuery<object>>(message);
 
         TTargetQuery IGremlinQueryAdmin.ConfigureSteps<TTargetQuery>(Func<Traversal, Traversal> transformation, Func<Projection, Projection>? maybeProjectionTransformation)
         {

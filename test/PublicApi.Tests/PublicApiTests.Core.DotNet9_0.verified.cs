@@ -527,6 +527,7 @@ namespace ExRam.Gremlinq.Core
         TSelf Dedup();
         TSelf DedupLocal();
         TSelf Discard();
+        TSelf Fail(string? message = null);
         TTargetQuery FlatMap<TTargetQuery>(System.Func<TSelf, TTargetQuery> mapping)
             where TTargetQuery : ExRam.Gremlinq.Core.IGremlinQueryBase;
         TSelf Identity();

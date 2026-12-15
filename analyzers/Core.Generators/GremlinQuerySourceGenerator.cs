@@ -155,6 +155,8 @@ namespace ExRam.Gremlinq.Core.Generators
                     .WriteLine()
                     .WriteLine($"{iface} IGremlinQueryBaseRec<{iface}>.Discard() => Discard();")
                     .WriteLine()
+                    .WriteLine($"{iface} IGremlinQueryBaseRec<{iface}>.Fail(string? message) => Fail<{iface}>(message);")
+                    .WriteLine()
                     .WriteLine($"TTargetQuery IGremlinQueryBaseRec<{iface}>.FlatMap<TTargetQuery>(Func<{iface}, TTargetQuery> mapping) => FlatMap(mapping);")
                     .WriteLine()
                     .WriteLine($"IArrayGremlinQuery<T1[], T1, {iface}> IGremlinQueryBaseRec<T1, {iface}>.ForceArray() => CloneAs<IArrayGremlinQuery<T1[], T1, {iface}>>();")
