@@ -66,19 +66,11 @@ namespace ExRam.Gremlinq.Core
         /// <param name="executorTransformation">A function that transforms the current executor.</param>
         IGremlinQueryEnvironment ConfigureExecutor(Func<IGremlinQueryExecutor, IGremlinQueryExecutor> executorTransformation);
 
-        // The default implementation only keeps 14.x non-breaking for other implementations of this
-        // interface. Remove it with the next breaking change.
         /// <summary>
         /// Configures the range of TinkerPop versions the server understands by applying the specified transformation.
         /// </summary>
         /// <param name="compatibilityTransformation">A function that transforms the current range.</param>
-        IGremlinQueryEnvironment ConfigureServerCompatibilityRange(Func<VersionRange, VersionRange> compatibilityTransformation)
-        {
-            ArgumentNullException.ThrowIfNull(compatibilityTransformation);
-
-            return this;
-        }
-
+        IGremlinQueryEnvironment ConfigureServerCompatibilityRange(Func<VersionRange, VersionRange> compatibilityTransformation);
 
         /// <summary>
         /// Gets the logger used for query diagnostics.
@@ -125,17 +117,15 @@ namespace ExRam.Gremlinq.Core
         /// </summary>
         IImmutableSet<Type> NativeTypes { get; }
 
-        // The default implementation only keeps 14.x non-breaking for other implementations of this
-        // interface. Remove it with the next breaking change.
         /// <summary>
-        /// Gets the range of TinkerPop versions the server understands. Defaults to <see cref="TinkerPopVersions.V3_7_1"/> to
-        /// <see cref="TinkerPopVersions.V3_7_7"/>.
+        /// Gets the range of TinkerPop versions the server understands. The environments Gremlinq creates start with
+        /// <see cref="TinkerPopVersions.V3_7_1"/> to <see cref="TinkerPopVersions.V3_7_7"/>.
         /// Where TinkerPop 3.8 changed a step, Gremlinq generates the form before 3.8 as long as the lowest version of the range is
         /// below 3.8, and the 3.8 form once it is 3.8 or higher.
         /// Likewise, a <see cref="DateTimeOffset"/> is sent as <c>gx:OffsetDateTime</c> rather than <c>g:Date</c> once the lowest version
         /// is 3.8 or higher. How a server stores and compares the two depends on the server, so check this before moving the range of a
         /// graph that already holds dates to 3.8.
         /// </summary>
-        VersionRange ServerCompatibilityRange => GremlinQueryEnvironment.DefaultServerCompatibilityRange;
+        VersionRange ServerCompatibilityRange { get; }
     }
 }
