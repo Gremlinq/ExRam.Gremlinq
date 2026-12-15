@@ -645,6 +645,182 @@ namespace ExRam.Gremlinq.Core.Tests
             .Should()
             .BeSameAs(Projection.Empty);
 
+        [Fact]
+        public void Choose_with_an_unproductive_case_throws_below_TinkerPop_3_8() => _g
+            .Invoking(g => g
+                .Inject(1, 2, 3)
+                .Choose(_ => _
+                    .On(__ => __.Where(x => x < 3))
+                    .Case(1, __ => __.Constant("one"))
+                    .Unproductive(__ => __.Constant("unproductive"))))
+            .Should()
+            .Throw<NotSupportedException>()
+            .Which
+            .Message
+            .Should()
+            .Contain("3.7.1 to 3.7.7");
+
+        [Fact]
+        public void Choose_with_an_unproductive_case_throws_for_a_range_spanning_TinkerPop_3_8() => _g
+            .ConfigureEnvironment(environment => environment
+                .ConfigureServerCompatibilityRange(_ => VersionRange.From(TinkerPopVersions.V3_7_7, TinkerPopVersions.V3_8_2)))
+            .Invoking(g => g
+                .Inject(1, 2, 3)
+                .Choose(_ => _
+                    .On(__ => __.Where(x => x < 3))
+                    .Case(1, __ => __.Constant("one"))
+                    .Unproductive(__ => __.Constant("unproductive"))))
+            .Should()
+            .Throw<NotSupportedException>()
+            .Which
+            .Message
+            .Should()
+            .Contain("3.7.7 to 3.8.2");
+
+        [Fact]
+        public void Choose_with_an_unproductive_case_adds_it_instead_of_fail_from_TinkerPop_3_8()
+        {
+            var steps = _g
+                .ConfigureEnvironment(environment => environment
+                    .ConfigureServerCompatibilityRange(_ => VersionRange.From(TinkerPopVersions.V3_8_2, TinkerPopVersions.V3_8_2)))
+                .Inject(1, 2, 3)
+                .Choose(_ => _
+                    .On(__ => __.Where(x => x < 3))
+                    .Case(1, __ => __.Constant("one"))
+                    .Unproductive(__ => __.Constant("unproductive")))
+                .AsAdmin()
+                .Steps;
+
+            OptionShouldBe(steps[^2], null, step => step.Should().BeOfType<DiscardStep>());
+
+            OptionShouldBe(steps[^1], Pick.Unproductive, step => step.Should().BeOfType<ConstantStep>().Which.Value.Should().Be("unproductive"));
+
+            AllSteps(steps)
+                .Should()
+                .NotContainItemsAssignableTo<FailStep>();
+        }
+
+        [Fact]
+        public void Choose_with_a_default_and_an_unproductive_case_adds_no_discarding_default_from_TinkerPop_3_8()
+        {
+            var steps = _g
+                .ConfigureEnvironment(environment => environment
+                    .ConfigureServerCompatibilityRange(_ => VersionRange.From(TinkerPopVersions.V3_8_2, TinkerPopVersions.V3_8_2)))
+                .Inject(1, 2, 3)
+                .Choose(_ => _
+                    .On(__ => __.Where(x => x < 3))
+                    .Case(1, __ => __.Constant("one"))
+                    .Default(__ => __.Constant("other"))
+                    .Unproductive(__ => __.Constant("unproductive")))
+                .AsAdmin()
+                .Steps;
+
+            OptionShouldBe(steps[^2], null, step => step.Should().BeOfType<ConstantStep>().Which.Value.Should().Be("other"));
+
+            OptionShouldBe(steps[^1], Pick.Unproductive, step => step.Should().BeOfType<ConstantStep>().Which.Value.Should().Be("unproductive"));
+
+            steps
+                .Steps
+                .ToArray()
+                .OfType<OptionTraversalStep>()
+                .SelectMany(step => step.OptionTraversal.Steps.ToArray())
+                .Should()
+                .NotContainItemsAssignableTo<DiscardStep>();
+        }
+
+        [Fact]
+        public void Choose_with_only_an_unproductive_case_adds_a_discarding_default_from_TinkerPop_3_8()
+        {
+            var steps = _g
+                .ConfigureEnvironment(environment => environment
+                    .ConfigureServerCompatibilityRange(_ => VersionRange.From(TinkerPopVersions.V3_8_2, TinkerPopVersions.V3_8_2)))
+                .Inject(1, 2, 3)
+                .Choose(_ => _
+                    .On(__ => __.Where(x => x < 3))
+                    .Unproductive(__ => __.Constant("unproductive")))
+                .AsAdmin()
+                .Steps;
+
+            steps
+                .Steps[1..]
+                .ToArray()
+                .Should()
+                .SatisfyRespectively(
+                    step => step
+                        .Should()
+                        .BeOfType<ChooseOptionTraversalStep>(),
+                    step => OptionShouldBe(step, null, optionStep => optionStep.Should().BeOfType<DiscardStep>()),
+                    step => OptionShouldBe(step, Pick.Unproductive, optionStep => optionStep.Should().BeOfType<ConstantStep>().Which.Value.Should().Be("unproductive")));
+        }
+
+        [Fact]
+        public void Choose_builder_lowers_the_projection_by_the_unproductive_case() => _g
+            .ConfigureEnvironment(environment => environment
+                .ConfigureServerCompatibilityRange(_ => VersionRange.From(TinkerPopVersions.V3_8_2, TinkerPopVersions.V3_8_2)))
+            .V<RichVertex>()
+            .Choose(c => c
+                .On(__ => __.Constant(1).Fail())
+                .Case<IGremlinQueryBase>(1, __ => __.Out())
+                .Unproductive(__ => __.OutE()))
+            .ToTraversal()
+            .Projection
+            .Should()
+            .BeSameAs(Projection.EdgeOrVertex);
+
+        [Fact]
+        public void Choose_builder_leaves_a_failing_unproductive_case_out_of_the_projection() => _g
+            .ConfigureEnvironment(environment => environment
+                .ConfigureServerCompatibilityRange(_ => VersionRange.From(TinkerPopVersions.V3_8_2, TinkerPopVersions.V3_8_2)))
+            .Inject(36)
+            .Choose(c => c
+                .On(__ => __.Identity())
+                .Case<IGremlinQueryBase>(36, __ => __.Constant(37))
+                .Unproductive(__ => __.Fail()))
+            .ToTraversal()
+            .Projection
+            .Should()
+            .BeSameAs(Projection.Value);
+
+        private static void OptionShouldBe(Step step, object? guard, Action<Step> verifyOptionStep)
+        {
+            var optionTraversalStep = step
+                .Should()
+                .BeOfType<OptionTraversalStep>()
+                .Which;
+
+            optionTraversalStep
+                .Guard
+                .Should()
+                .Be(guard);
+
+            verifyOptionStep(optionTraversalStep
+                .OptionTraversal
+                .Steps
+                .ToArray()
+                .Should()
+                .ContainSingle()
+                .Which);
+        }
+
+        private static IEnumerable<Step> AllSteps(Traversal traversal)
+        {
+            foreach (var step in traversal.Steps.ToArray())
+            {
+                yield return step;
+
+                if (step is OptionTraversalStep optionStep)
+                {
+                    foreach (var innerStep in AllSteps(optionStep.OptionTraversal))
+                        yield return innerStep;
+                }
+                else if (step is ChooseOptionTraversalStep chooseStep)
+                {
+                    foreach (var innerStep in AllSteps(chooseStep.Traversal))
+                        yield return innerStep;
+                }
+            }
+        }
+
         private interface IUnsupportedQuery : IStartGremlinQuery
         {
         }
