@@ -52,14 +52,14 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                         // does for its items.
                         for (var i = 0; i < mapArray.Count / 2; i++)
                         {
-                            if (recurse.TryTransform(mapArray[i * 2], _environment, out TKey? key))
+                            if (recurse.TryTransform(mapArray[i * 2], _environment, out TKey? maybeKey) && maybeKey is { } key)
                             {
                                 var entryToken = mapArray[i * 2 + 1];
 
                                 if (ValueCanBeNull && entryToken.IsNullValue())
                                     dictionary[key] = default!;
                                 else if (recurse.TryTransform(entryToken, _environment, out TValue? entry))
-                                    dictionary[key] = entry;
+                                    dictionary[key] = entry!;
                                 else
                                     dictionary.Remove(key);
                             }

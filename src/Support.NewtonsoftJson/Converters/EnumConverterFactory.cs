@@ -32,7 +32,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
 
                 if (serialized.Type == JTokenType.Integer && recurse.TryTransform(serialized, _environment, out TUnderlying? underlying))
                 {
-                    value = (TTarget)Enum.ToObject(typeof(TTarget), underlying);
+                    value = (TTarget)Enum.ToObject(typeof(TTarget), underlying!);
                     return true;
                 }
 

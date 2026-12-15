@@ -44,10 +44,8 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
 
                         if (maybeItemObject is { } itemObject && itemObject.TryGetValue("key", out var keyToken) && itemObject.TryGetValue("value", out var valueToken))
                         {
-#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
-                            if (recurse.TryTransform(keyToken, _environment, out TKey subKey) && recurse.TryTransform(valueToken, _environment, out TValue subValue))
-                                dictionary[subKey] = subValue;
-#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
+                            if (recurse.TryTransform(keyToken, _environment, out TKey? maybeSubKey) && maybeSubKey is { } subKey && recurse.TryTransform(valueToken, _environment, out TValue? subValue))
+                                dictionary[subKey] = subValue!;
                         }
                     }
 

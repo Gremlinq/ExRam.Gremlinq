@@ -1,6 +1,5 @@
 using System.Buffers;
 using System.Collections.Concurrent;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -25,7 +24,7 @@ namespace ExRam.Gremlinq.Core.Transformation
                     _converters = converters;
                 }
 
-                bool IConverter<TStaticSource, TTarget>.TryConvert(TStaticSource source, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+                bool IConverter<TStaticSource, TTarget>.TryConvert(TStaticSource source, ITransformer defer, ITransformer recurse, out TTarget? value)
                 {
                     ArgumentNullException.ThrowIfNull(defer);
                     ArgumentNullException.ThrowIfNull(recurse);
@@ -64,7 +63,7 @@ namespace ExRam.Gremlinq.Core.Transformation
 
             public ITransformer Add(IConverterFactory converterFactory) => new TransformerImpl(_converterFactories.Push(converterFactory));
 
-            public bool TryTransform<TSource, TTarget>(TSource source, IGremlinQueryEnvironment environment, [NotNullWhen(true)] out TTarget? value)
+            public bool TryTransform<TSource, TTarget>(TSource source, IGremlinQueryEnvironment environment, out TTarget? value)
             {
                 if (source is { } actualSerialized)
                 {
@@ -77,7 +76,7 @@ namespace ExRam.Gremlinq.Core.Transformation
                                 .Invoke(@this, [key.Environment])!,
                             this));
 
-                    if (unifiedConverter.TryConvert(source, this, this, out var optionValue) && optionValue is not null)
+                    if (unifiedConverter.TryConvert(source, this, this, out var optionValue))
                     {
                         value = optionValue;
                         return true;

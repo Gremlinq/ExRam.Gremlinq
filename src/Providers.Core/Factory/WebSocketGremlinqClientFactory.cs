@@ -328,7 +328,7 @@ namespace ExRam.Gremlinq.Providers.Core
                 {
                     try
                     {
-                        if (_environment.Serializer.TryTransform(requestMessage, _environment, out TBinaryMessage? buffer))
+                        if (_environment.Serializer.TryTransform(requestMessage, _environment, out TBinaryMessage? maybeBuffer) && maybeBuffer is { } buffer)
                         {
                             using (buffer)
                             {
@@ -418,7 +418,7 @@ namespace ExRam.Gremlinq.Providers.Core
                                         if (ct.IsCancellationRequested)
                                             break;
 
-                                        if (_environment.Deserializer.TryTransform(bytes, _environment, out TBinaryMessage? binaryMessage))
+                                        if (_environment.Deserializer.TryTransform(bytes, _environment, out TBinaryMessage? maybeBinaryMessage) && maybeBinaryMessage is { } binaryMessage)
                                         {
                                             using (binaryMessage)
                                             {

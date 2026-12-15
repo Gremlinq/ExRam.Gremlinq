@@ -28,7 +28,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                             if (recurse.TryTransform<JToken, TItem>(traverserValue, env, out var item))
                             {
                                 for (var j = 0; j < bulk; j++)
-                                    yield return item;
+                                    yield return item!;
                             }
                         }
                         else

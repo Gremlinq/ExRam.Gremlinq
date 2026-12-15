@@ -932,7 +932,7 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
                 outcome = environment
                     .Deserializer
                     .TryTransform<TNativeToken, T>(CreateNativeToken(token), environment, out var value)
-                        ? new { Success = true, Type = (Type?)value.GetType(), Value = (object?)value }
+                        ? new { Success = true, Type = (Type?)value?.GetType(), Value = (object?)value }
                         : new { Success = false, Type = (Type?)null, Value = (object?)null };
             }
             catch (Exception ex)

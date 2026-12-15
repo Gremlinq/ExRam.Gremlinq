@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 using ExRam.Gremlinq.Core.Transformation;
@@ -17,7 +16,7 @@ namespace ExRam.Gremlinq.Core.Serialization
                 _environment = environment;
             }
 
-            bool IConverter<TQuery, TTarget>.TryConvert(TQuery source, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+            bool IConverter<TQuery, TTarget>.TryConvert(TQuery source, ITransformer defer, ITransformer recurse, out TTarget? value)
             {
                 ArgumentNullException.ThrowIfNull(defer);
                 ArgumentNullException.ThrowIfNull(recurse);
@@ -39,7 +38,7 @@ namespace ExRam.Gremlinq.Core.Serialization
             where TStepLabel : StepLabel
             where TTarget : class
         {
-            bool IConverter<TStepLabel, TTarget>.TryConvert(TStepLabel stepLabel, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+            bool IConverter<TStepLabel, TTarget>.TryConvert(TStepLabel stepLabel, ITransformer defer, ITransformer recurse, out TTarget? value)
             {
                 ArgumentNullException.ThrowIfNull(defer);
                 ArgumentNullException.ThrowIfNull(recurse);

@@ -5,7 +5,6 @@ using ExRam.Gremlinq.Core.Transformation;
 using Gremlin.Net.Process.Traversal;
 using static ExRam.Gremlinq.Core.Transformation.ConverterFactory;
 using static ExRam.Gremlinq.Core.Serialization.Instructions;
-using System.Diagnostics.CodeAnalysis;
 using Gremlin.Net.Driver.Messages;
 using Gremlin.Net.Driver;
 using System.Runtime.CompilerServices;
@@ -28,7 +27,7 @@ namespace ExRam.Gremlinq.Core.Serialization
                     _environment = environment;
                 }
 
-                bool IConverter<byte[], TTarget>.TryConvert(byte[] bytes, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+                bool IConverter<byte[], TTarget>.TryConvert(byte[] bytes, ITransformer defer, ITransformer recurse, out TTarget? value)
                 {
                     ArgumentNullException.ThrowIfNull(bytes);
                     ArgumentNullException.ThrowIfNull(defer);
@@ -70,7 +69,7 @@ namespace ExRam.Gremlinq.Core.Serialization
                     _environment = environment;
                 }
 
-                bool IConverter<TimeSpan, TTarget>.TryConvert(TimeSpan timeSpan, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+                bool IConverter<TimeSpan, TTarget>.TryConvert(TimeSpan timeSpan, ITransformer defer, ITransformer recurse, out TTarget? value)
                 {
                     ArgumentNullException.ThrowIfNull(defer);
                     ArgumentNullException.ThrowIfNull(recurse);
