@@ -187,8 +187,6 @@ namespace ExRam.Gremlinq.Core.Generators
                     .WriteLine()
                     .WriteLine($"{iface} IGremlinQueryBaseRec<{iface}>.Not(Func<{iface}, IGremlinQueryBase> notTraversal) => Not(static (__, notTraversal) => notTraversal(__), notTraversal);")
                     .WriteLine()
-                    .WriteLine($"{iface} IGremlinQueryBaseRec<{iface}>.None() => Discard();")
-                    .WriteLine()
                     .WriteLine($"{iface} IGremlinQueryBaseRec<{iface}>.Optional(Func<{iface}, {iface}> optionalTraversal) => Optional(optionalTraversal);")
                     .WriteLine()
                     .WriteLine($"{iface} IGremlinQueryBaseRec<{iface}>.Or(params Func<{iface}, IGremlinQueryBase>[] orTraversals) => Or(orTraversals);")
