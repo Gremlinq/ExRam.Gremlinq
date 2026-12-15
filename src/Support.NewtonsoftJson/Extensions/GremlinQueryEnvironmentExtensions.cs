@@ -139,7 +139,9 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                 .Add(new KeyConverterFactory())
                 .Add(new TimeSpanConverterFactory())
                 .Add(new DateTimeOffsetConverterFactory())
-                .Add(new DateTimeConverterFactory()));
+                .Add(new DateTimeConverterFactory())
+                // Asked first, so that a JSON null is null wherever the requested type can hold one.
+                .Add(new NullConverterFactory()));
         }
 
         /// <summary>Registers a native type with custom serialization and deserialization logic.</summary>
