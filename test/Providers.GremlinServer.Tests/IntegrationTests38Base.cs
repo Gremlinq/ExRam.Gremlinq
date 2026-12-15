@@ -1,3 +1,4 @@
+using ExRam.Gremlinq.Core;
 using ExRam.Gremlinq.Tests.Infrastructure;
 
 namespace ExRam.Gremlinq.Providers.GremlinServer.Tests
@@ -47,5 +48,15 @@ namespace ExRam.Gremlinq.Providers.GremlinServer.Tests
         // Gremlinq fails on it with option(unproductive, fail(…)) instead, so this fact fails with another error than on 3.7:
         // https://tinkerpop.apache.org/docs/3.8.0/upgrade/#choose-semantics
         public override SettingsTask Choose_unproductive() => base.Choose_unproductive().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        // These facts exist only from 3.8 on; their queries are in ChooseUnproductiveCaseQueries.
+        [Fact]
+        public virtual SettingsTask Choose_unproductive_case() => ChooseUnproductiveCaseQueries.UnproductiveCase(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask Choose_default_and_unproductive_case() => ChooseUnproductiveCaseQueries.DefaultAndUnproductiveCase(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask Choose_only_unproductive_case() => ChooseUnproductiveCaseQueries.OnlyUnproductiveCase(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
     }
 }

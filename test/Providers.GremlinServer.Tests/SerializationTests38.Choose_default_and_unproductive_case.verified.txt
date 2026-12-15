@@ -1,0 +1,84 @@
+{
+  StepInstructions: [
+    {
+      OperatorName: inject,
+      Arguments: [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      OperatorName: choose,
+      Arguments: [
+        {
+          StepInstructions: [
+            {
+              OperatorName: is,
+              Arguments: [
+                {
+                  OperatorName: lt,
+                  Value: 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      OperatorName: option,
+      Arguments: [
+        1,
+        {
+          StepInstructions: [
+            {
+              OperatorName: constant,
+              Arguments: [
+                one
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      OperatorName: option,
+      Arguments: [
+        {
+          EnumName: Pick,
+          EnumValue: none
+        },
+        {
+          StepInstructions: [
+            {
+              OperatorName: constant,
+              Arguments: [
+                other
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      OperatorName: option,
+      Arguments: [
+        {
+          EnumName: Pick,
+          EnumValue: unproductive
+        },
+        {
+          StepInstructions: [
+            {
+              OperatorName: constant,
+              Arguments: [
+                unproductive
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
