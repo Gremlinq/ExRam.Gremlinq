@@ -74,6 +74,7 @@ namespace ExRam.Gremlinq.Core
         /// <summary>
         /// Force the traversal to fail with an optional message.
         /// Corresponds to the Gremlin <c>fail()</c> step.
+        /// On a typed query, <see cref="IGremlinQueryBaseRec{TSelf}.Fail"/> keeps the type; this overload returns an untyped query.
         /// </summary>
         /// <param name="message">An optional failure message.</param>
         /// <seealso href="https://tinkerpop.apache.org/docs/current/reference/#fail-step">Reference Documentation - Fail Step</seealso>
@@ -389,6 +390,15 @@ namespace ExRam.Gremlinq.Core
         /// TinkerPop 3.8, and <c>discard()</c> once it is 3.8 or higher.
         /// </summary>
         TSelf Discard();
+
+        /// <summary>
+        /// Force the traversal to fail with an optional message.
+        /// Corresponds to the Gremlin <c>fail()</c> step.
+        /// The query keeps its type, as TinkerPop's <c>fail()</c> does.
+        /// </summary>
+        /// <param name="message">An optional failure message.</param>
+        /// <seealso href="https://tinkerpop.apache.org/docs/current/reference/#fail-step">Reference Documentation - Fail Step</seealso>
+        new TSelf Fail(string? message = null);
 
         /// <summary>
         /// Map the traverser to some object and flatten the result into the traversal stream.

@@ -643,7 +643,7 @@ namespace ExRam.Gremlinq.Core
                 .WithNewProjection(Projection.Value)
                 .BuildAuto<string>());
 
-        private GremlinQuery<object, object, object, IGremlinQueryBase> Fail(string? message = null) => this
+        private TTargetQuery Fail<TTargetQuery>(string? message) where TTargetQuery : IGremlinQueryBase => this
             .Continue()
             .Build(
                 static (builder, message) => builder
@@ -651,7 +651,7 @@ namespace ExRam.Gremlinq.Core
                         ? new FailStep(actualMessage)
                         : FailStep.NoMessage)
                     .WithNewProjection(Projection.Empty)
-                    .BuildAuto(),
+                    .BuildAs<TTargetQuery>(),
                 message);
 
         private TTargetQuery FlatMap<TTargetQuery>(Func<GremlinQuery<T1, T2, T3, T4>, TTargetQuery> continuation) where TTargetQuery : IGremlinQueryBase => this

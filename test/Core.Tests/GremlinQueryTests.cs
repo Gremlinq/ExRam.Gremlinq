@@ -465,10 +465,7 @@ namespace ExRam.Gremlinq.Core.Tests
             .V<RichVertex>(1)
             .Coalesce(
                 __ => __.Where(x => x.Age == 36),
-                __ => __
-                    .Fail("No vertex of age 36")
-                    .AsAdmin()
-                    .ChangeQueryType<IVertexGremlinQuery<RichVertex>>())
+                __ => __.Fail("No vertex of age 36"))
             .Property(x => x.Age, 37)
             .AsAdmin()
             .Steps[^1]
@@ -651,10 +648,7 @@ namespace ExRam.Gremlinq.Core.Tests
         [Fact]
         public void Optional_with_a_failing_branch_projects_to_Empty() => _g
             .V<RichVertex>()
-            .Optional(__ => __
-                .Fail()
-                .AsAdmin()
-                .ChangeQueryType<IVertexGremlinQuery<RichVertex>>())
+            .Optional(__ => __.Fail())
             .ToTraversal()
             .Projection
             .Should()
