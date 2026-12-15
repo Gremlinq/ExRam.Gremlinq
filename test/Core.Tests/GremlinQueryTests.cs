@@ -637,13 +637,30 @@ namespace ExRam.Gremlinq.Core.Tests
             .Debug());
 
         [Fact]
-        public void Optional_with_a_failing_branch_projects_to_Empty() => _g
+        public void Optional_with_a_failing_branch_keeps_the_projection_of_the_query() => _g
             .V<RichVertex>()
             .Optional(__ => __.Fail())
             .ToTraversal()
             .Projection
             .Should()
-            .BeSameAs(Projection.Empty);
+            .BeSameAs(Projection.Vertex);
+
+        [Fact]
+        public Task Optional_with_a_filtered_failing_branch_keeps_the_outer_projection() => Verify(_g
+            .V<RichVertex>()
+            .Optional(__ => __
+                .Where(x => x.Age < 18)
+                .Fail("too young"))
+            .Debug());
+
+        [Fact]
+        public void Optional_with_a_productive_branch_keeps_its_projection() => _g
+            .V<RichVertex>()
+            .Optional(__ => __.Out().OfType<RichVertex>())
+            .ToTraversal()
+            .Projection
+            .Should()
+            .BeSameAs(Projection.Vertex);
 
         [Fact]
         public void Choose_with_an_unproductive_case_throws_below_TinkerPop_3_8() => _g
