@@ -49,5 +49,57 @@ namespace ExRam.Gremlinq.Core.Tests
         public virtual SettingsTask Inject_DateTime() => _g
             .Inject(new DateTime(2023, 8, 2, 0, 0, 0, DateTimeKind.Utc))
             .Verify();
+
+        // How asNumber() and its GType go out. Their queries are in AsNumberQueries.
+        [Fact]
+        public virtual SettingsTask AsSByte_of_integer() => AsNumberQueries.AsSByte_of_integer(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsInt16_of_integer() => AsNumberQueries.AsInt16_of_integer(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsInt32_of_integer() => AsNumberQueries.AsInt32_of_integer(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsInt64_of_integer() => AsNumberQueries.AsInt64_of_integer(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsSingle_of_integer() => AsNumberQueries.AsSingle_of_integer(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsDouble_of_integer() => AsNumberQueries.AsDouble_of_integer(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsBigInteger_of_integer() => AsNumberQueries.AsBigInteger_of_integer(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsDecimal_of_integer() => AsNumberQueries.AsDecimal_of_integer(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsInt32_of_double() => AsNumberQueries.AsInt32_of_double(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsInt32_of_numeric_string() => AsNumberQueries.AsInt32_of_numeric_string(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsInt64_of_date() => AsNumberQueries.AsInt64_of_date(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsSByte_overflow() => AsNumberQueries.AsSByte_overflow(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsSByte_of_negative_integer() => AsNumberQueries.AsSByte_of_negative_integer(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsSByte_of_byte() => AsNumberQueries.AsSByte_of_byte(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsInt32_of_negative_double() => AsNumberQueries.AsInt32_of_negative_double(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsInt32_of_non_numeric_string() => AsNumberQueries.AsInt32_of_non_numeric_string(_g).Verify();
+
+        [Fact]
+        public virtual SettingsTask AsDecimal_of_double() => AsNumberQueries.AsDecimal_of_double(_g).Verify();
     }
 }

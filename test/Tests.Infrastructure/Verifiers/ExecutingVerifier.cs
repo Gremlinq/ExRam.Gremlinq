@@ -26,9 +26,14 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
         {
             try
             {
-                return await query
+                var array = await query
                     .ToAsyncEnumerable()
                     .ToArrayAsync();
+
+                // The runtime lets an sbyte[] pass for a byte[], which Verify writes as a binary file. Boxed, the numbers stay readable.
+                return array is sbyte[] sbytes
+                    ? sbytes.Cast<object>().ToArray()
+                    : array;
             }
             catch (GremlinQueryExecutionException ex)
             {

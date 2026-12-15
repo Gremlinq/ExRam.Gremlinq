@@ -58,5 +58,57 @@ namespace ExRam.Gremlinq.Providers.GremlinServer.Tests
 
         [Fact]
         public virtual SettingsTask Choose_only_unproductive_case() => ChooseUnproductiveCaseQueries.OnlyUnproductiveCase(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        // These facts exist only from 3.8 on, where asNumber() is known; their queries are in AsNumberQueries.
+        [Fact]
+        public virtual SettingsTask AsSByte_of_integer() => AsNumberQueries.AsSByte_of_integer(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsInt16_of_integer() => AsNumberQueries.AsInt16_of_integer(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsInt32_of_integer() => AsNumberQueries.AsInt32_of_integer(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsInt64_of_integer() => AsNumberQueries.AsInt64_of_integer(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsSingle_of_integer() => AsNumberQueries.AsSingle_of_integer(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsDouble_of_integer() => AsNumberQueries.AsDouble_of_integer(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsBigInteger_of_integer() => AsNumberQueries.AsBigInteger_of_integer(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsDecimal_of_integer() => AsNumberQueries.AsDecimal_of_integer(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsInt32_of_double() => AsNumberQueries.AsInt32_of_double(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsInt32_of_numeric_string() => AsNumberQueries.AsInt32_of_numeric_string(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsInt64_of_date() => AsNumberQueries.AsInt64_of_date(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsSByte_overflow() => AsNumberQueries.AsSByte_overflow(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsSByte_of_negative_integer() => AsNumberQueries.AsSByte_of_negative_integer(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsSByte_of_byte() => AsNumberQueries.AsSByte_of_byte(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsInt32_of_negative_double() => AsNumberQueries.AsInt32_of_negative_double(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsInt32_of_non_numeric_string() => AsNumberQueries.AsInt32_of_non_numeric_string(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
+
+        [Fact]
+        public virtual SettingsTask AsDecimal_of_double() => AsNumberQueries.AsDecimal_of_double(_g).Verify().UseSnapshotDirectoryAndNameOf<IntegrationTests38>();
     }
 }
