@@ -1,5 +1,4 @@
 using Newtonsoft.Json.Linq;
-using System.Diagnostics.CodeAnalysis;
 using ExRam.Gremlinq.Core.Transformation;
 using ExRam.Gremlinq.Core;
 using Gremlin.Net.Process.Traversal;
@@ -55,7 +54,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                     : GraphSONTypes;
             }
 
-            bool IConverter<JObject, TTarget>.TryConvert(JObject serialized, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+            bool IConverter<JObject, TTarget>.TryConvert(JObject serialized, ITransformer defer, ITransformer recurse, out TTarget? value)
             {
                 ArgumentNullException.ThrowIfNull(serialized);
                 ArgumentNullException.ThrowIfNull(defer);
@@ -80,7 +79,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                         {
                             if (typeof(TTarget) != moreSpecificType && typeof(TTarget).IsAssignableFrom(moreSpecificType))
                             {
-                                if (recurse.TryTransformTo(moreSpecificType).From(valueToken, _environment) is TTarget target)
+                                if (recurse.TransformTo(moreSpecificType).TryFrom(valueToken, _environment, out var moreSpecificValue) && moreSpecificValue is TTarget target)
                                 {
                                     value = target;
                                     return true;

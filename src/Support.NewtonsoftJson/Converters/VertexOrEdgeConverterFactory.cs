@@ -1,6 +1,5 @@
 using Newtonsoft.Json.Linq;
 using ExRam.Gremlinq.Core.GraphElements;
-using System.Diagnostics.CodeAnalysis;
 using ExRam.Gremlinq.Core.Transformation;
 using ExRam.Gremlinq.Core;
 using System.Runtime.CompilerServices;
@@ -18,7 +17,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                 _environment = environment;
             }
 
-            bool IConverter<JObject, TTarget>.TryConvert(JObject jObject, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+            bool IConverter<JObject, TTarget>.TryConvert(JObject jObject, ITransformer defer, ITransformer recurse, out TTarget? value)
             {
                 ArgumentNullException.ThrowIfNull(jObject);
                 ArgumentNullException.ThrowIfNull(defer);

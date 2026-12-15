@@ -1,5 +1,4 @@
 using Newtonsoft.Json.Linq;
-using System.Diagnostics.CodeAnalysis;
 using ExRam.Gremlinq.Core.Transformation;
 using ExRam.Gremlinq.Core;
 using System.Collections;
@@ -97,7 +96,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
             {
             }
 
-            bool IConverter<JToken, TTargetArray>.TryConvert(JToken serialized, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTargetArray? value)
+            bool IConverter<JToken, TTargetArray>.TryConvert(JToken serialized, ITransformer defer, ITransformer recurse, out TTargetArray? value)
             {
                 ArgumentNullException.ThrowIfNull(serialized);
                 ArgumentNullException.ThrowIfNull(defer);
@@ -121,7 +120,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
             {
             }
 
-            bool IConverter<JToken, TTarget>.TryConvert(JToken serialized, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+            bool IConverter<JToken, TTarget>.TryConvert(JToken serialized, ITransformer defer, ITransformer recurse, out TTarget? value)
             {
                 ArgumentNullException.ThrowIfNull(serialized);
                 ArgumentNullException.ThrowIfNull(defer);
@@ -148,7 +147,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                 _constructor = constructor;
             }
 
-            bool IConverter<JToken, TTarget>.TryConvert(JToken serialized, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+            bool IConverter<JToken, TTarget>.TryConvert(JToken serialized, ITransformer defer, ITransformer recurse, out TTarget? value)
             {
                 ArgumentNullException.ThrowIfNull(serialized);
                 ArgumentNullException.ThrowIfNull(defer);
@@ -183,7 +182,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                     : ((MethodInfo)factory).CreateDelegate<Func<IEnumerable<TTargetItem>, TTarget>>();
             }
 
-            bool IConverter<JToken, TTarget>.TryConvert(JToken serialized, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+            bool IConverter<JToken, TTarget>.TryConvert(JToken serialized, ITransformer defer, ITransformer recurse, out TTarget? value)
             {
                 ArgumentNullException.ThrowIfNull(serialized);
                 ArgumentNullException.ThrowIfNull(defer);

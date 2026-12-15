@@ -1,5 +1,4 @@
 using Newtonsoft.Json.Linq;
-using System.Diagnostics.CodeAnalysis;
 using ExRam.Gremlinq.Core.Transformation;
 using ExRam.Gremlinq.Core;
 using System.Runtime.CompilerServices;
@@ -36,7 +35,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                             StringComparer.OrdinalIgnoreCase));
             }
 
-            bool IConverter<JObject, TTarget>.TryConvert(JObject serialized, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+            bool IConverter<JObject, TTarget>.TryConvert(JObject serialized, ITransformer defer, ITransformer recurse, out TTarget? value)
             {
                 ArgumentNullException.ThrowIfNull(serialized);
                 ArgumentNullException.ThrowIfNull(defer);
@@ -46,7 +45,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                 {
                     if (labelValue.Value<string>() is { } label && _modelTypesForLabels.TryGetValue(label, out var types) && types.FirstOrDefault(typeof(TTarget).IsAssignableFrom) is { } modelType)
                     {
-                        if (modelType != typeof(TTarget) && recurse.TryTransformTo(modelType).From(serialized, _environment) is TTarget target)
+                        if (modelType != typeof(TTarget) && recurse.TransformTo(modelType).TryFrom(serialized, _environment, out var modelValue) && modelValue is TTarget target)
                         {
                             value = target;
                             return true;

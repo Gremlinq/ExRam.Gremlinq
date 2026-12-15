@@ -1,5 +1,4 @@
 using Newtonsoft.Json.Linq;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using ExRam.Gremlinq.Core.Transformation;
 using ExRam.Gremlinq.Core;
@@ -26,7 +25,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
             // takes that constructor away; until then, a missing one makes this converter decline.
             private static readonly ConstructorInfo? ValueConstructor = typeof(TTarget).GetConstructor(BindingFlags.NonPublic | BindingFlags.Instance, [typeof(string)]);
 
-            bool IConverter<JValue, TTarget>.TryConvert(JValue serialized, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+            bool IConverter<JValue, TTarget>.TryConvert(JValue serialized, ITransformer defer, ITransformer recurse, out TTarget? value)
             {
                 ArgumentNullException.ThrowIfNull(serialized);
                 ArgumentNullException.ThrowIfNull(defer);

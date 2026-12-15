@@ -1,5 +1,4 @@
 using System.Buffers;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -30,7 +29,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                     _environment = environment;
                 }
 
-                bool IConverter<TBinaryMessage, TTarget>.TryConvert(TBinaryMessage source, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+                bool IConverter<TBinaryMessage, TTarget>.TryConvert(TBinaryMessage source, ITransformer defer, ITransformer recurse, out TTarget? value)
                 {
                     ArgumentNullException.ThrowIfNull(defer);
                     ArgumentNullException.ThrowIfNull(recurse);

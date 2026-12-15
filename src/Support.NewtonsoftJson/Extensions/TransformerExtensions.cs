@@ -5,15 +5,18 @@ namespace ExRam.Gremlinq.Core.Transformation
 {
     internal static class TransformerExtensions
     {
-        public readonly struct FluentForType
+        // TransformTo<T>().TryFrom for a target type known only at runtime: false for a decline,
+        // true with a possibly null value for a result.
+        public readonly struct TransformToBuilderForType
         {
+            private delegate bool TryFromDelegate<in TSource>(ITransformer transformer, TSource source, IGremlinQueryEnvironment environment, out object? value);
+
             private readonly Type _type;
             private readonly ITransformer _deserializer;
 
-            private static readonly ConcurrentDictionary<(Type, Type), Delegate?> FromClassDelegates = new();
-            private static readonly ConcurrentDictionary<(Type, Type), Delegate?> FromStructDelegates = new();
+            private static readonly ConcurrentDictionary<(Type, Type), Delegate> TryFromDelegates = new();
 
-            public FluentForType(ITransformer deserializer, Type type)
+            public TransformToBuilderForType(ITransformer deserializer, Type type)
             {
                 if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Nullable<>))
                     type = type.GetGenericArguments()[0];
@@ -22,45 +25,34 @@ namespace ExRam.Gremlinq.Core.Transformation
                 _deserializer = deserializer;
             }
 
-            public object? From<TSource>(TSource source, IGremlinQueryEnvironment environment) => TryGetDelegate(typeof(TSource), _type) is Func<ITransformer, TSource, IGremlinQueryEnvironment, object?> fromDelegate
-                ? fromDelegate(_deserializer, source, environment)
-                : null;
+            public bool TryFrom<TSource>(TSource source, IGremlinQueryEnvironment environment, out object? value) => ((TryFromDelegate<TSource>)GetDelegate(typeof(TSource), _type))(_deserializer, source, environment, out value);
 
-            private static Delegate? TryGetDelegate(Type sourceType, Type targetType)
+            private static Delegate GetDelegate(Type sourceType, Type targetType) => TryFromDelegates
+                .GetOrAdd(
+                    (sourceType, targetType),
+                    static tuple =>
+                    {
+                        var (sourceType, targetType) = tuple;
+
+                        return (Delegate)typeof(TransformToBuilderForType)
+                            .GetMethod(nameof(CreateTryFrom), BindingFlags.Static | BindingFlags.NonPublic)!
+                            .MakeGenericMethod(sourceType, targetType)
+                            .Invoke(null, [])!;
+                    });
+
+            private static TryFromDelegate<TSource> CreateTryFrom<TSource, TTarget>() => static (ITransformer deserializer, TSource source, IGremlinQueryEnvironment environment, out object? value) =>
             {
-                var delegatesDict = targetType.IsValueType
-                    ? FromStructDelegates
-                    : FromClassDelegates;
+                if (deserializer.TryTransform<TSource, TTarget>(source, environment, out var target))
+                {
+                    value = target;
+                    return true;
+                }
 
-                return delegatesDict
-                    .GetOrAdd(
-                        (sourceType, targetType),
-                        static tuple =>
-                        {
-                            var (sourceType, targetType) = tuple;
-
-                            var methodName = targetType.IsValueType
-                                ? nameof(FromStruct)
-                                : nameof(FromClass);
-
-                            return typeof(FluentForType)
-                                .GetMethod(methodName, BindingFlags.Static | BindingFlags.NonPublic)!
-                                .MakeGenericMethod(sourceType, targetType)
-                                .Invoke(null, []) as Delegate;
-                        });
-            }
-
-            private static Func<ITransformer, TSource, IGremlinQueryEnvironment, object?> FromClass<TSource, TTarget>()
-                where TTarget : class => (deserializer, serialized, environment) => deserializer.TryTransform<TSource, TTarget>(serialized, environment, out var value)
-                    ? value
-                    : null;
-
-            private static Func<ITransformer, TSource, IGremlinQueryEnvironment, object?> FromStruct<TSource, TTarget>()
-                where TTarget : struct => (deserializer, serialized, environment) => deserializer.TryTransform<TSource, TTarget>(serialized, environment, out var value)
-                    ? value
-                    : null;
+                value = null;
+                return false;
+            };
         }
 
-        public static FluentForType TryTransformTo(this ITransformer deserializer, Type type) => new(deserializer, type);
+        public static TransformToBuilderForType TransformTo(this ITransformer deserializer, Type type) => new(deserializer, type);
     }
 }

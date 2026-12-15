@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 using ExRam.Gremlinq.Core;
 using ExRam.Gremlinq.Core.Transformation;
 
@@ -23,7 +21,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                     _serializer = serializer;
                 }
 
-                bool IConverter<TNative, TTarget>.TryConvert(TNative source, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+                bool IConverter<TNative, TTarget>.TryConvert(TNative source, ITransformer defer, ITransformer recurse, out TTarget? value)
                 {
                     ArgumentNullException.ThrowIfNull(defer);
                     ArgumentNullException.ThrowIfNull(recurse);
@@ -69,7 +67,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                     _deserializer = deserializer;
                 }
 
-                bool IConverter<JValue, TTarget>.TryConvert(JValue source, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+                bool IConverter<JValue, TTarget>.TryConvert(JValue source, ITransformer defer, ITransformer recurse, out TTarget? value)
                 {
                     ArgumentNullException.ThrowIfNull(source);
                     ArgumentNullException.ThrowIfNull(defer);

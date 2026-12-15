@@ -1,5 +1,4 @@
 using Newtonsoft.Json.Linq;
-using System.Diagnostics.CodeAnalysis;
 using ExRam.Gremlinq.Core.Transformation;
 using ExRam.Gremlinq.Core;
 using Newtonsoft.Json;
@@ -77,7 +76,9 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                     {
                         _canConvert = false;
 
-                        return _environment.Deserializer.TryTransformTo(objectType).From(token, _environment);
+                        return _environment.Deserializer.TransformTo(objectType).TryFrom(token, _environment, out var value)
+                            ? value
+                            : null;
                     }
                     finally
                     {
@@ -161,7 +162,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                 _serializer = GraphsonJsonSerializer.From(environment);
             }
 
-            bool IConverter<TSource, TTarget>.TryConvert(TSource source, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+            bool IConverter<TSource, TTarget>.TryConvert(TSource source, ITransformer defer, ITransformer recurse, out TTarget? value)
             {
                 ArgumentNullException.ThrowIfNull(defer);
                 ArgumentNullException.ThrowIfNull(recurse);
