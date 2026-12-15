@@ -457,7 +457,15 @@ namespace ExRam.Gremlinq.Core
     }
     public interface IGremlinQueryBase : ExRam.Gremlinq.Core.IStartGremlinQuery
     {
+        ExRam.Gremlinq.Core.IGremlinQuery<System.Numerics.BigInteger> AsBigInteger();
         ExRam.Gremlinq.Core.IDateGremlinQuery<System.DateTimeOffset> AsDate();
+        ExRam.Gremlinq.Core.IGremlinQuery<decimal> AsDecimal();
+        ExRam.Gremlinq.Core.IGremlinQuery<double> AsDouble();
+        ExRam.Gremlinq.Core.IGremlinQuery<short> AsInt16();
+        ExRam.Gremlinq.Core.IGremlinQuery<int> AsInt32();
+        ExRam.Gremlinq.Core.IGremlinQuery<long> AsInt64();
+        ExRam.Gremlinq.Core.IGremlinQuery<sbyte> AsSByte();
+        ExRam.Gremlinq.Core.IGremlinQuery<float> AsSingle();
         ExRam.Gremlinq.Core.IStringGremlinQuery<string> AsString();
         ExRam.Gremlinq.Core.IArrayGremlinQuery<TElement, TArrayItem, TOriginalQuery> Cap<TElement, TArrayItem, TOriginalQuery>(ExRam.Gremlinq.Core.StepLabel<ExRam.Gremlinq.Core.IArrayGremlinQuery<TElement, TArrayItem, TOriginalQuery>, TElement> label)
             where TOriginalQuery : ExRam.Gremlinq.Core.IGremlinQueryBase;
@@ -2583,6 +2591,18 @@ namespace ExRam.Gremlinq.Core.Steps
     public sealed class AsDateStep : ExRam.Gremlinq.Core.Steps.Step
     {
         public static readonly ExRam.Gremlinq.Core.Steps.AsDateStep Instance;
+    }
+    public sealed class AsNumberStep : ExRam.Gremlinq.Core.Steps.Step
+    {
+        public static readonly ExRam.Gremlinq.Core.Steps.AsNumberStep BigInteger;
+        public static readonly ExRam.Gremlinq.Core.Steps.AsNumberStep Decimal;
+        public static readonly ExRam.Gremlinq.Core.Steps.AsNumberStep Double;
+        public static readonly ExRam.Gremlinq.Core.Steps.AsNumberStep Int16;
+        public static readonly ExRam.Gremlinq.Core.Steps.AsNumberStep Int32;
+        public static readonly ExRam.Gremlinq.Core.Steps.AsNumberStep Int64;
+        public static readonly ExRam.Gremlinq.Core.Steps.AsNumberStep SByte;
+        public static readonly ExRam.Gremlinq.Core.Steps.AsNumberStep Single;
+        public Gremlin.Net.Process.Traversal.GType GType { get; }
     }
     public sealed class AsStep : ExRam.Gremlinq.Core.Steps.Step
     {
