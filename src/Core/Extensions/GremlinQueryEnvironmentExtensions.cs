@@ -46,18 +46,18 @@ namespace ExRam.Gremlinq.Core
                 : environment.NativeTypes.Contains(type);
         }
 
-        // The step that filters out all traversers on the server: none() as long as the server understands
-        // TinkerPop versions below 3.8, discard() once it does not.
-        internal static Step GetDiscardStep(this IGremlinQueryEnvironment environment) => environment.ServerCompatibilityRange.IsAtLeast(TinkerPopVersions.V3_8_0)
+        // The step that filters out all traversers on the server: none() as long as the lowest version of the range
+        // is below 3.8.0, discard() once it is not.
+        internal static Step GetDiscardStep(this IGremlinQueryEnvironment environment) => environment.ServerCompatibilityRange.LowestIsAtLeast(TinkerPopVersions.V3_8_0)
             ? DiscardStep.Instance
             : NoneStep.Instance;
 
-        // The step that filters by a traversal on the value of a key: has(key, traversal) where the server understands it,
-        // otherwise the filter a 3.7 server executes for it, where() with the traversal behind the step that takes the
+        // The step that filters by a traversal on the value of a key: has(key, traversal) as long as the lowest version of
+        // the range is below 3.8.0, otherwise the filter a 3.7 server executes for it, where() with the traversal behind the step that takes the
         // value of the key. 3.8 removed has(key, traversal). A 3.8 server still accepts it, but the traversal never matches.
         internal static Step GetHasTraversalStep(this IGremlinQueryEnvironment environment, Key key, Traversal traversal)
         {
-            if (!environment.ServerCompatibilityRange.IsAtLeast(TinkerPopVersions.V3_8_0))
+            if (!environment.ServerCompatibilityRange.LowestIsAtLeast(TinkerPopVersions.V3_8_0))
                 return new HasTraversalStep(key, traversal);
 
             Step valueStep = key.RawKey switch
@@ -73,15 +73,15 @@ namespace ExRam.Gremlinq.Core
                 .Push(traversal.Steps));
         }
 
-        // The step that aggregates into a side-effect: aggregate(scope, x) as long as the server understands TinkerPop versions
-        // below 3.8. 3.8 removed aggregate(local, x), so from then on the local scope becomes local(aggregate(x)).
-        internal static Step GetAggregateStep(this IGremlinQueryEnvironment environment, Scope scope, StepLabel stepLabel) => Scope.Local.Equals(scope) && environment.ServerCompatibilityRange.IsAtLeast(TinkerPopVersions.V3_8_0)
+        // The step that aggregates into a side-effect: aggregate(scope, x) as long as the lowest version of the range is
+        // below 3.8.0. 3.8 removed aggregate(local, x), so from then on the local scope becomes local(aggregate(x)).
+        internal static Step GetAggregateStep(this IGremlinQueryEnvironment environment, Scope scope, StepLabel stepLabel) => Scope.Local.Equals(scope) && environment.ServerCompatibilityRange.LowestIsAtLeast(TinkerPopVersions.V3_8_0)
             ? new LocalStep(Traversal.Empty.Push(new AggregateStep(Scope.Global, stepLabel)))
             : new AggregateStep(scope, stepLabel);
 
         // Whether limit(local, 1), tail(local, 1) and range(local, n, n + 1) go to the server as map(unfold().limit(1).fold())
-        // and its like, so that they keep their single result in a list: where the option asks for it, as long as the server
-        // understands TinkerPop versions below 3.8. From 3.8 on, these steps return a list themselves.
-        internal static bool WorksAroundRangeInconsistencies(this IGremlinQueryEnvironment environment) => environment.Options.GetValue(GremlinqOption.WorkaroundRangeInconsistencies) && !environment.ServerCompatibilityRange.IsAtLeast(TinkerPopVersions.V3_8_0);
+        // and its like, so that they keep their single result in a list: where the option asks for it, as long as the lowest
+        // version of the range is below 3.8.0. From 3.8 on, these steps return a list themselves.
+        internal static bool WorksAroundRangeInconsistencies(this IGremlinQueryEnvironment environment) => environment.Options.GetValue(GremlinqOption.WorkaroundRangeInconsistencies) && !environment.ServerCompatibilityRange.LowestIsAtLeast(TinkerPopVersions.V3_8_0);
     }
 }

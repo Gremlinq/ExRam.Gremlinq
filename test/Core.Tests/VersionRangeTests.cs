@@ -4,7 +4,7 @@ namespace ExRam.Gremlinq.Core.Tests
 {
     public class VersionRangeTests
     {
-        private static readonly Version Version38 = new(3, 8);
+        private static readonly Version Version38 = new(3, 8, 0);
 
         [Fact]
         public void From_throws_for_a_null_lowest_version()
@@ -69,10 +69,10 @@ namespace ExRam.Gremlinq.Core.Tests
         [InlineData("3.6.0.1", "3.7.7.9")]
         [InlineData("3.7.7", "3.8.2")]
         [InlineData("3.7", "4.0")]
-        public void Range_from_below_3_8_is_not_at_least_3_8(string lowest, string highest)
+        public void LowestIsAtLeast_is_false_below_3_8_0(string lowest, string highest)
         {
             VersionRange.From(Version.Parse(lowest), Version.Parse(highest))
-                .IsAtLeast(Version38)
+                .LowestIsAtLeast(Version38)
                 .Should()
                 .BeFalse();
         }
@@ -82,24 +82,52 @@ namespace ExRam.Gremlinq.Core.Tests
         [InlineData("3.8.0", "3.8.2")]
         [InlineData("3.8.2.1", "3.8.2.1")]
         [InlineData("3.8", "4.0")]
-        public void Range_from_3_8_is_at_least_3_8(string lowest, string highest)
+        public void LowestIsAtLeast_is_true_from_3_8_0(string lowest, string highest)
         {
             VersionRange.From(Version.Parse(lowest), Version.Parse(highest))
-                .IsAtLeast(Version38)
+                .LowestIsAtLeast(Version38)
                 .Should()
                 .BeTrue();
         }
 
         [Theory]
-        [InlineData("3.8")]
-        [InlineData("3.8.0")]
-        [InlineData("3.8.2.1")]
-        public void IsAtLeast_compares_major_and_minor_version_only(string version)
+        [InlineData("3.7.1", "3.7.7")]
+        [InlineData("3.7", "3.7")]
+        [InlineData("3.6.0.1", "3.7.7.9")]
+        public void HighestIsAtLeast_is_false_below_3_8_0(string lowest, string highest)
         {
-            VersionRange.From(new Version(3, 8, 2), new Version(3, 8, 2))
-                .IsAtLeast(Version.Parse(version))
+            VersionRange.From(Version.Parse(lowest), Version.Parse(highest))
+                .HighestIsAtLeast(Version38)
+                .Should()
+                .BeFalse();
+        }
+
+        [Theory]
+        [InlineData("3.7.7", "3.8.2")]
+        [InlineData("3.8", "3.8")]
+        [InlineData("3.8.2.1", "3.8.2.1")]
+        [InlineData("3.7", "4.0")]
+        public void HighestIsAtLeast_is_true_from_3_8_0(string lowest, string highest)
+        {
+            VersionRange.From(Version.Parse(lowest), Version.Parse(highest))
+                .HighestIsAtLeast(Version38)
                 .Should()
                 .BeTrue();
+        }
+
+        [Theory]
+        [InlineData("3.8", true)]
+        [InlineData("3.8.0", true)]
+        [InlineData("3.8.2", true)]
+        [InlineData("3.8.2.0", true)]
+        [InlineData("3.8.2.1", false)]
+        [InlineData("3.8.3", false)]
+        public void LowestIsAtLeast_compares_whole_versions(string version, bool expected)
+        {
+            VersionRange.From(new Version(3, 8, 2), new Version(3, 8, 2))
+                .LowestIsAtLeast(Version.Parse(version))
+                .Should()
+                .Be(expected);
         }
 
         [Fact]
@@ -125,12 +153,23 @@ namespace ExRam.Gremlinq.Core.Tests
         }
 
         [Fact]
-        public void IsAtLeast_throws_when_uninitialized()
+        public void LowestIsAtLeast_throws_when_uninitialized()
         {
             var range = default(VersionRange);
 
             range
-                .Invoking(range => range.IsAtLeast(Version38))
+                .Invoking(range => range.LowestIsAtLeast(Version38))
+                .Should()
+                .Throw<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void HighestIsAtLeast_throws_when_uninitialized()
+        {
+            var range = default(VersionRange);
+
+            range
+                .Invoking(range => range.HighestIsAtLeast(Version38))
                 .Should()
                 .Throw<InvalidOperationException>();
         }

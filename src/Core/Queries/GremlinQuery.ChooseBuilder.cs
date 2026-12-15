@@ -95,7 +95,7 @@ namespace ExRam.Gremlinq.Core
                         var steps = tuple._steps;
                         var environment = builder.OuterQuery.Environment;
 
-                        if (environment.ServerCompatibilityRange.IsAtLeast(TinkerPopVersions.V3_8_0))
+                        if (environment.ServerCompatibilityRange.LowestIsAtLeast(TinkerPopVersions.V3_8_0))
                         {
                             if (steps.AsSpan() is not [.., OptionTraversalStep { Guard: null }])
                                 steps = steps.Push(new OptionTraversalStep(null, Traversal.Empty.Discard(environment)));

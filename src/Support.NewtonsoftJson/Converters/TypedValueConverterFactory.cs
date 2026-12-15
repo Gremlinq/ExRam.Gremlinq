@@ -35,8 +35,8 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
             { "gx:Int16", typeof(short) }
         };
 
-        // TinkerPop's Byte is signed (TINKERPOP-3161). A server from 3.8 on is read as Gremlin.Net 3.8
-        // reads it, a gx:Byte as an sbyte. Below 3.8 it stays a byte.
+        // TinkerPop's Byte is signed (TINKERPOP-3161). An answer is read as Gremlin.Net 3.8 reads it once the
+        // highest version of the range is 3.8.0 or higher, a gx:Byte as an sbyte. Below 3.8.0 it stays a byte.
         private static readonly Dictionary<string, Type> TinkerPop38GraphSONTypes = new(GraphSONTypes)
         {
             ["gx:Byte"] = typeof(sbyte)
@@ -50,7 +50,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
             public TypedValueConverter(IGremlinQueryEnvironment environment)
             {
                 _environment = environment;
-                _graphSONTypes = environment.ServerCompatibilityRange.IsAtLeast(TinkerPopVersions.V3_8_0)
+                _graphSONTypes = environment.ServerCompatibilityRange.HighestIsAtLeast(TinkerPopVersions.V3_8_0)
                     ? TinkerPop38GraphSONTypes
                     : GraphSONTypes;
             }
