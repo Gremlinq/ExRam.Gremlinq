@@ -15,15 +15,15 @@ namespace ExRam.Gremlinq.Providers.GremlinServer.Tests
 
         // 3.8 renamed none() to discard():
         // https://tinkerpop.apache.org/docs/3.8.0/upgrade/#none-and-discard
-        public override SettingsTask And_none() => base.And_none().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
+        public override SettingsTask And_discard() => base.And_discard().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
-        public override SettingsTask And_none_with_sideEffect() => base.And_none_with_sideEffect().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
+        public override SettingsTask And_discard_with_sideEffect() => base.And_discard_with_sideEffect().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
-        public override SettingsTask None() => base.None().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
+        public override SettingsTask Discard() => base.Discard().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
-        public override SettingsTask None_None() => base.None_None().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
+        public override SettingsTask Discard_Discard() => base.Discard_Discard().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
-        public override SettingsTask Or_none_with_sideEffect() => base.Or_none_with_sideEffect().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
+        public override SettingsTask Or_discard_with_sideEffect() => base.Or_discard_with_sideEffect().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
         public override SettingsTask Project2_guarded() => base.Project2_guarded().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
@@ -37,13 +37,13 @@ namespace ExRam.Gremlinq.Providers.GremlinServer.Tests
 
         public override SettingsTask Where_constant_bool_field_false() => base.Where_constant_bool_field_false().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
-        public override SettingsTask Where_empty_array_intersects_property_array() => base.Where_empty_array_intersects_property_array().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
+        public override SettingsTask Where_discard_traversal() => base.Where_discard_traversal().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
-        public override SettingsTask Where_none_traversal() => base.Where_none_traversal().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
+        public override SettingsTask Where_empty_array_intersects_property_array() => base.Where_empty_array_intersects_property_array().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
         public override SettingsTask Where_or_dead_traversal() => base.Where_or_dead_traversal().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
-        public override SettingsTask Where_or_none_traversal() => base.Where_or_none_traversal().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
+        public override SettingsTask Where_or_discard_traversal() => base.Where_or_discard_traversal().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
         public override SettingsTask Where_property_array_intersects_empty_array() => base.Where_property_array_intersects_empty_array().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
