@@ -35,4 +35,11 @@
     <PackageReference Include="NSubstitute" />
   </ItemGroup>
 
+  <!-- Lifts System.Text.Json, which test dependencies (coverlet.MTP, System.Memory.Data) pull in
+       transitively, above GHSA-jhxf-6qff-p2jg and GHSA-mr7c-36pq-2g89 (10.0.0 to 10.0.15).
+       From net10.0 on the shared framework provides it and NuGet prunes the package. -->
+  <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
+
 </Project>
