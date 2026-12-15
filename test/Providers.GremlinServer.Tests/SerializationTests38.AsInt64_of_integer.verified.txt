@@ -1,0 +1,19 @@
+{
+  StepInstructions: [
+    {
+      OperatorName: inject,
+      Arguments: [
+        36
+      ]
+    },
+    {
+      OperatorName: asNumber,
+      Arguments: [
+        {
+          EnumName: GType,
+          EnumValue: LONG
+        }
+      ]
+    }
+  ]
+}
