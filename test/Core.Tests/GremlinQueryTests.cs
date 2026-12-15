@@ -12,6 +12,18 @@ namespace ExRam.Gremlinq.Core.Tests
 {
     public class GremlinQueryTests
     {
+        private static readonly IReadOnlyDictionary<string, (Func<IGremlinQuery<int>, IGremlinQueryBase> Operator, AsNumberStep Step)> AsNumberOperators = new Dictionary<string, (Func<IGremlinQuery<int>, IGremlinQueryBase>, AsNumberStep)>
+        {
+            [nameof(IGremlinQueryBase.AsSByte)] = (query => query.AsSByte(), AsNumberStep.SByte),
+            [nameof(IGremlinQueryBase.AsInt16)] = (query => query.AsInt16(), AsNumberStep.Int16),
+            [nameof(IGremlinQueryBase.AsInt32)] = (query => query.AsInt32(), AsNumberStep.Int32),
+            [nameof(IGremlinQueryBase.AsInt64)] = (query => query.AsInt64(), AsNumberStep.Int64),
+            [nameof(IGremlinQueryBase.AsSingle)] = (query => query.AsSingle(), AsNumberStep.Single),
+            [nameof(IGremlinQueryBase.AsDouble)] = (query => query.AsDouble(), AsNumberStep.Double),
+            [nameof(IGremlinQueryBase.AsBigInteger)] = (query => query.AsBigInteger(), AsNumberStep.BigInteger),
+            [nameof(IGremlinQueryBase.AsDecimal)] = (query => query.AsDecimal(), AsNumberStep.Decimal)
+        };
+
         private readonly IGremlinQuerySource _g;
 
         public GremlinQueryTests()
@@ -309,6 +321,8 @@ namespace ExRam.Gremlinq.Core.Tests
                 .GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
                 .Where(method => method.GetParameters().Length == 0)
                 .Where(method => !method.IsGenericMethod)
+                // The asNumber() operators throw on purpose below TinkerPop 3.8, the default range; AsNumber_operators_throw_below_TinkerPop_3_8 covers them.
+                .Where(method => !AsNumberOperators.ContainsKey(method.Name.Split('.')[^1]))
                 .Select(method => method
                     .Invoke(query, null))
                 .Invoking(_ => _
@@ -661,6 +675,63 @@ namespace ExRam.Gremlinq.Core.Tests
             .Projection
             .Should()
             .BeSameAs(Projection.Vertex);
+
+        [Theory]
+        [InlineData(nameof(IGremlinQueryBase.AsSByte))]
+        [InlineData(nameof(IGremlinQueryBase.AsInt16))]
+        [InlineData(nameof(IGremlinQueryBase.AsInt32))]
+        [InlineData(nameof(IGremlinQueryBase.AsInt64))]
+        [InlineData(nameof(IGremlinQueryBase.AsSingle))]
+        [InlineData(nameof(IGremlinQueryBase.AsDouble))]
+        [InlineData(nameof(IGremlinQueryBase.AsBigInteger))]
+        [InlineData(nameof(IGremlinQueryBase.AsDecimal))]
+        public void AsNumber_operators_throw_below_TinkerPop_3_8(string operatorName) => _g
+            .Invoking(g => AsNumberOperators[operatorName].Operator(g.Inject(36)))
+            .Should()
+            .Throw<NotSupportedException>()
+            .WithMessage($"{operatorName}() needs a server of TinkerPop 3.8 or higher, which knows asNumber(). The lowest version of the server compatibility range (3.7.1 to 3.7.7) is below 3.8. Configure a range from 3.8 on with ConfigureServerCompatibilityRange(…).");
+
+        [Theory]
+        [InlineData(nameof(IGremlinQueryBase.AsSByte))]
+        [InlineData(nameof(IGremlinQueryBase.AsInt16))]
+        [InlineData(nameof(IGremlinQueryBase.AsInt32))]
+        [InlineData(nameof(IGremlinQueryBase.AsInt64))]
+        [InlineData(nameof(IGremlinQueryBase.AsSingle))]
+        [InlineData(nameof(IGremlinQueryBase.AsDouble))]
+        [InlineData(nameof(IGremlinQueryBase.AsBigInteger))]
+        [InlineData(nameof(IGremlinQueryBase.AsDecimal))]
+        public void AsNumber_operators_throw_for_a_range_spanning_TinkerPop_3_8(string operatorName) => _g
+            .ConfigureEnvironment(environment => environment
+                .ConfigureServerCompatibilityRange(_ => VersionRange.From(TinkerPopVersions.V3_7_7, TinkerPopVersions.V3_8_2)))
+            .Invoking(g => AsNumberOperators[operatorName].Operator(g.Inject(36)))
+            .Should()
+            .Throw<NotSupportedException>()
+            .WithMessage($"{operatorName}() needs a server of TinkerPop 3.8 or higher, which knows asNumber(). The lowest version of the server compatibility range (3.7.7 to 3.8.2) is below 3.8. Configure a range from 3.8 on with ConfigureServerCompatibilityRange(…).");
+
+        [Theory]
+        [InlineData(nameof(IGremlinQueryBase.AsSByte))]
+        [InlineData(nameof(IGremlinQueryBase.AsInt16))]
+        [InlineData(nameof(IGremlinQueryBase.AsInt32))]
+        [InlineData(nameof(IGremlinQueryBase.AsInt64))]
+        [InlineData(nameof(IGremlinQueryBase.AsSingle))]
+        [InlineData(nameof(IGremlinQueryBase.AsDouble))]
+        [InlineData(nameof(IGremlinQueryBase.AsBigInteger))]
+        [InlineData(nameof(IGremlinQueryBase.AsDecimal))]
+        public void AsNumber_operators_add_their_step_from_TinkerPop_3_8(string operatorName)
+        {
+            var (op, expectedStep) = AsNumberOperators[operatorName];
+
+            var steps = op(_g
+                .ConfigureEnvironment(environment => environment
+                    .ConfigureServerCompatibilityRange(_ => VersionRange.From(TinkerPopVersions.V3_8_0, TinkerPopVersions.V3_8_2)))
+                .Inject(36))
+                .AsAdmin()
+                .Steps;
+
+            steps[^1]
+                .Should()
+                .BeSameAs(expectedStep);
+        }
 
         [Fact]
         public void Choose_with_an_unproductive_case_throws_below_TinkerPop_3_8() => _g

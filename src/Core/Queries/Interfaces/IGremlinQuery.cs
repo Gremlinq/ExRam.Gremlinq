@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 
 using Path = ExRam.Gremlinq.Core.GraphElements.Path;
@@ -22,6 +23,135 @@ namespace ExRam.Gremlinq.Core
         /// Treat the current traversal elements as dates.
         /// </summary>
         IDateGremlinQuery<DateTimeOffset> AsDate();
+
+        /// <summary>
+        /// Convert the current traversal elements to a <see cref="sbyte"/>.
+        /// Corresponds to the Gremlin <c>asNumber(GType.BYTE)</c> step.
+        /// TinkerPop's byte is signed.
+        /// </summary>
+        /// <remarks>
+        /// A number is converted. A string is parsed; a string that is not a number fails on the server.
+        /// A date becomes the milliseconds since the epoch. <c>null</c> stays <c>null</c>.
+        /// A floating-point value is truncated toward zero (<c>1.76</c> becomes <c>1</c>).
+        /// A value that does not fit into the target type fails on the server.
+        /// The step needs TinkerPop 3.8 or higher.
+        /// </remarks>
+        /// <exception cref="NotSupportedException">The lowest version of <see cref="IGremlinQueryEnvironment.ServerCompatibilityRange"/> is below 3.8.</exception>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#asNumber-step">Reference Documentation - AsNumber Step</seealso>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#gtype-enum">Reference Documentation - GType Enum</seealso>
+        IGremlinQuery<sbyte> AsSByte();
+
+        /// <summary>
+        /// Convert the current traversal elements to a <see cref="short"/>.
+        /// Corresponds to the Gremlin <c>asNumber(GType.SHORT)</c> step.
+        /// </summary>
+        /// <remarks>
+        /// A number is converted. A string is parsed; a string that is not a number fails on the server.
+        /// A date becomes the milliseconds since the epoch. <c>null</c> stays <c>null</c>.
+        /// A floating-point value is truncated toward zero (<c>1.76</c> becomes <c>1</c>).
+        /// A value that does not fit into the target type fails on the server.
+        /// The step needs TinkerPop 3.8 or higher.
+        /// </remarks>
+        /// <exception cref="NotSupportedException">The lowest version of <see cref="IGremlinQueryEnvironment.ServerCompatibilityRange"/> is below 3.8.</exception>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#asNumber-step">Reference Documentation - AsNumber Step</seealso>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#gtype-enum">Reference Documentation - GType Enum</seealso>
+        IGremlinQuery<short> AsInt16();
+
+        /// <summary>
+        /// Convert the current traversal elements to an <see cref="int"/>.
+        /// Corresponds to the Gremlin <c>asNumber(GType.INT)</c> step.
+        /// </summary>
+        /// <remarks>
+        /// A number is converted. A string is parsed; a string that is not a number fails on the server.
+        /// A date becomes the milliseconds since the epoch. <c>null</c> stays <c>null</c>.
+        /// A floating-point value is truncated toward zero (<c>1.76</c> becomes <c>1</c>).
+        /// A value that does not fit into the target type fails on the server.
+        /// The step needs TinkerPop 3.8 or higher.
+        /// </remarks>
+        /// <exception cref="NotSupportedException">The lowest version of <see cref="IGremlinQueryEnvironment.ServerCompatibilityRange"/> is below 3.8.</exception>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#asNumber-step">Reference Documentation - AsNumber Step</seealso>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#gtype-enum">Reference Documentation - GType Enum</seealso>
+        IGremlinQuery<int> AsInt32();
+
+        /// <summary>
+        /// Convert the current traversal elements to a <see cref="long"/>.
+        /// Corresponds to the Gremlin <c>asNumber(GType.LONG)</c> step.
+        /// </summary>
+        /// <remarks>
+        /// A number is converted. A string is parsed; a string that is not a number fails on the server.
+        /// A date becomes the milliseconds since the epoch. <c>null</c> stays <c>null</c>.
+        /// A floating-point value is truncated toward zero (<c>1.76</c> becomes <c>1</c>).
+        /// A value that does not fit into the target type fails on the server.
+        /// The step needs TinkerPop 3.8 or higher.
+        /// </remarks>
+        /// <exception cref="NotSupportedException">The lowest version of <see cref="IGremlinQueryEnvironment.ServerCompatibilityRange"/> is below 3.8.</exception>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#asNumber-step">Reference Documentation - AsNumber Step</seealso>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#gtype-enum">Reference Documentation - GType Enum</seealso>
+        IGremlinQuery<long> AsInt64();
+
+        /// <summary>
+        /// Convert the current traversal elements to a <see cref="float"/>.
+        /// Corresponds to the Gremlin <c>asNumber(GType.FLOAT)</c> step.
+        /// </summary>
+        /// <remarks>
+        /// A number is converted. A string is parsed; a string that is not a number fails on the server.
+        /// A date becomes the milliseconds since the epoch. <c>null</c> stays <c>null</c>.
+        /// A floating-point value is truncated toward zero (<c>1.76</c> becomes <c>1</c>).
+        /// A value that does not fit into the target type fails on the server.
+        /// The step needs TinkerPop 3.8 or higher.
+        /// </remarks>
+        /// <exception cref="NotSupportedException">The lowest version of <see cref="IGremlinQueryEnvironment.ServerCompatibilityRange"/> is below 3.8.</exception>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#asNumber-step">Reference Documentation - AsNumber Step</seealso>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#gtype-enum">Reference Documentation - GType Enum</seealso>
+        IGremlinQuery<float> AsSingle();
+
+        /// <summary>
+        /// Convert the current traversal elements to a <see cref="double"/>.
+        /// Corresponds to the Gremlin <c>asNumber(GType.DOUBLE)</c> step.
+        /// </summary>
+        /// <remarks>
+        /// A number is converted. A string is parsed; a string that is not a number fails on the server.
+        /// A date becomes the milliseconds since the epoch. <c>null</c> stays <c>null</c>.
+        /// A floating-point value is truncated toward zero (<c>1.76</c> becomes <c>1</c>).
+        /// A value that does not fit into the target type fails on the server.
+        /// The step needs TinkerPop 3.8 or higher.
+        /// </remarks>
+        /// <exception cref="NotSupportedException">The lowest version of <see cref="IGremlinQueryEnvironment.ServerCompatibilityRange"/> is below 3.8.</exception>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#asNumber-step">Reference Documentation - AsNumber Step</seealso>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#gtype-enum">Reference Documentation - GType Enum</seealso>
+        IGremlinQuery<double> AsDouble();
+
+        /// <summary>
+        /// Convert the current traversal elements to a <see cref="BigInteger"/>.
+        /// Corresponds to the Gremlin <c>asNumber(GType.BIGINT)</c> step.
+        /// </summary>
+        /// <remarks>
+        /// A number is converted. A string is parsed; a string that is not a number fails on the server.
+        /// A date becomes the milliseconds since the epoch. <c>null</c> stays <c>null</c>.
+        /// A floating-point value is truncated toward zero (<c>1.76</c> becomes <c>1</c>).
+        /// A value that does not fit into the target type fails on the server.
+        /// The step needs TinkerPop 3.8 or higher.
+        /// </remarks>
+        /// <exception cref="NotSupportedException">The lowest version of <see cref="IGremlinQueryEnvironment.ServerCompatibilityRange"/> is below 3.8.</exception>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#asNumber-step">Reference Documentation - AsNumber Step</seealso>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#gtype-enum">Reference Documentation - GType Enum</seealso>
+        IGremlinQuery<BigInteger> AsBigInteger();
+
+        /// <summary>
+        /// Convert the current traversal elements to a <see cref="decimal"/>.
+        /// Corresponds to the Gremlin <c>asNumber(GType.BIGDECIMAL)</c> step.
+        /// </summary>
+        /// <remarks>
+        /// A number is converted. A string is parsed; a string that is not a number fails on the server.
+        /// A date becomes the milliseconds since the epoch. <c>null</c> stays <c>null</c>.
+        /// A floating-point value is truncated toward zero (<c>1.76</c> becomes <c>1</c>).
+        /// A value that does not fit into the target type fails on the server.
+        /// The step needs TinkerPop 3.8 or higher.
+        /// </remarks>
+        /// <exception cref="NotSupportedException">The lowest version of <see cref="IGremlinQueryEnvironment.ServerCompatibilityRange"/> is below 3.8.</exception>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#asNumber-step">Reference Documentation - AsNumber Step</seealso>
+        /// <seealso href="https://tinkerpop.apache.org/docs/3.8.0/reference/#gtype-enum">Reference Documentation - GType Enum</seealso>
+        IGremlinQuery<decimal> AsDecimal();
 
         /// <summary>
         /// Cast the traversal element type to <typeparamref name="TResult"/>.
