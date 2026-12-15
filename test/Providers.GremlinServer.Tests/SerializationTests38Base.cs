@@ -1,3 +1,4 @@
+using ExRam.Gremlinq.Core;
 using ExRam.Gremlinq.Tests.Infrastructure;
 
 namespace ExRam.Gremlinq.Providers.GremlinServer.Tests
@@ -106,6 +107,16 @@ namespace ExRam.Gremlinq.Providers.GremlinServer.Tests
         public override SettingsTask Choose_two_cases_default() => base.Choose_two_cases_default().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
         public override SettingsTask Choose_unproductive() => base.Choose_unproductive().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
+
+        // These facts exist only from 3.8 on; their queries are in ChooseUnproductiveCaseQueries.
+        [Fact]
+        public virtual SettingsTask Choose_unproductive_case() => ChooseUnproductiveCaseQueries.UnproductiveCase(_g).Verify().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
+
+        [Fact]
+        public virtual SettingsTask Choose_default_and_unproductive_case() => ChooseUnproductiveCaseQueries.DefaultAndUnproductiveCase(_g).Verify().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
+
+        [Fact]
+        public virtual SettingsTask Choose_only_unproductive_case() => ChooseUnproductiveCaseQueries.OnlyUnproductiveCase(_g).Verify().UseSnapshotDirectoryAndNameOf<SerializationTests38>();
 
         // 3.8's limit(local, 1), tail(local, 1) and range(local, n, n + 1) return their single result in a list, as the workaround
         // map(unfold().limit(1).fold()) and its like do on 3.7. The plain step takes the workaround's place:
