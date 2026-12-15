@@ -1847,17 +1847,15 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
         [Fact]
         public virtual SettingsTask Nullable_null() => Verify<int?[]>("[ 42, null ]");
 
-        // The other side of the rule that lets a null survive inside an array: at the top level
-        // there is no enclosing structure to hold it, so the null would have to be the
-        // transformation's own result, and TryTransform cannot report one. NullableConverter
-        // answers with a successful null and it is discarded, being indistinguishable from a
-        // decline. Which is the whole reason an array has to decide for itself.
+        // A null is a result of its own wherever the requested type can hold one - a reference type
+        // or a Nullable<T>. At the top level there is no enclosing structure to hold it, and none is
+        // needed: the transformation answers with a successful null, which tells it apart from a
+        // decline. An int? holds the null, as does a string, a Uri, a RichVertex or an object. It is
+        // not the empty string, nor an empty array or dictionary - that would be a value where there
+        // was none.
         [Fact]
         public virtual SettingsTask Nullable_null_at_top_level() => VerifyAttempt<int?>("null");
 
-        // A string can hold a null where an int cannot, and that changes nothing here: at the top
-        // level a null is no string, as it is no int?, no Uri and no RichVertex. It is not the empty
-        // string either - that would be a value where there was none.
         [Fact]
         public virtual SettingsTask String_from_null() => VerifyAttempt<string>("null");
 
@@ -1867,9 +1865,33 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
         [Fact]
         public virtual SettingsTask Person_from_null() => VerifyAttempt<RichVertex>("null");
 
+        [Fact]
+        public virtual SettingsTask Object_from_null() => VerifyAttempt<object>("null");
+
+        [Fact]
+        public virtual SettingsTask Objects_from_null() => VerifyAttempt<object[]>("null");
+
+        [Fact]
+        public virtual SettingsTask Dictionary_of_strings_from_null() => VerifyAttempt<Dictionary<string, string>>("null");
+
+        // A type that cannot hold a null still declines it: a null is no int, at the top level as
+        // inside a typed value.
+        [Fact]
+        public virtual SettingsTask Int_from_null() => VerifyAttempt<int>("null");
+
+        [Fact]
+        public virtual SettingsTask Int_from_typed_value_with_null() => VerifyAttempt<int>("""{ "@type": "g:Int32", "@value": null }""");
+
+        [Fact]
+        public virtual SettingsTask Nullable_int_from_typed_value_with_null() => VerifyAttempt<int?>("""{ "@type": "g:Int32", "@value": null }""");
+
+        // Asked for as an object, a typed value whose @value is null is a null - neither the
+        // serializer's own token that holds it nor a decline.
+        [Fact]
+        public virtual SettingsTask Object_from_typed_Int32_with_null() => VerifyAttempt<object>("""{ "@type": "g:Int32", "@value": null }""");
+
         // Unwrapping does not change it. A single item array, a typed value, a property - each
-        // hands on what it wraps, and what it wraps is still a null with nothing around it to
-        // hold it.
+        // hands on what it wraps, and what it wraps is a null, which a string can hold.
         [Fact]
         public virtual SettingsTask String_from_single_item_array_with_null() => VerifyAttempt<string>("[ null ]");
 
@@ -1882,17 +1904,19 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
         [Fact]
         public virtual SettingsTask String_from_VertexProperty_with_null_value() => VerifyAttempt<string>("""{ "id": 1, "label": "name", "value": null }""");
 
-        // Nor does wrapping: a scalar asked for as a property is that property's value, and a null
-        // is none.
+        // A property is a reference type and holds a null like any other: a null asked for as a
+        // property is a null, not a property of a null.
         [Fact]
         public virtual SettingsTask Property_of_string_from_null() => VerifyAttempt<Property<string>>("null");
 
         [Fact]
         public virtual SettingsTask VertexProperty_of_string_from_null() => VerifyAttempt<VertexProperty<string>>("null");
 
-        // A property holds a value, never a null, so one whose value is null is no property - not a
-        // property of a null. Nor is one without a value, or with one that cannot be read: it is not
-        // a property of the default of its type.
+        // A property whose value is null is no property, though: in TinkerPop a null is no regular
+        // property value - property(k, null) removes the property unless the graph allows null
+        // property values - and Gremlinq never writes one. So it is declined, not built. Nor is one
+        // without a value, or with one that cannot be read: it is not a property of the default of
+        // its type.
         [Fact]
         public virtual SettingsTask Property_of_string_with_null_value() => VerifyAttempt<Property<string>>("""{ "key": "k", "value": null }""");
 
@@ -1913,6 +1937,8 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
         [Fact]
         public virtual SettingsTask CustomProperty_from_scalar() => VerifyAttempt<CustomProperty>("\"x\"");
 
+        // A property of a type of its own whose value is null is declined as well, for the same
+        // reason.
         [Fact]
         public virtual SettingsTask CustomProperty_with_null_value() => VerifyAttempt<CustomProperty>("""{ "key": "k", "value": null }""");
 
@@ -1932,7 +1958,7 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
         public virtual SettingsTask Strings_from_Array_with_null() => Verify<string[]>("[ \"a\", null ]");
 
         // An object is somewhere to be as well. A constructor argument that is null is passed as
-        // one, and a member that is null is left as it was - neither is handed the empty string. A
+        // one, and a member that is null is set to null - neither is handed the empty string. A
         // snapshot leaves out a member that is null and writes one that is empty, so these tell
         // the two apart.
         [Fact]
@@ -2017,6 +2043,11 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
         [Fact]
         public virtual SettingsTask Dictionary_of_strings_from_map_of_int_keys_with_null_value() => VerifyWithValueTypes<Dictionary<int, string>>("""{ "@type": "g:Map", "@value": [ 1, null, 2, "x" ] }""");
 
+        // A key cannot be null, though, so an entry whose key is null is left out, as one whose key
+        // cannot be read is, and the entries around it are kept.
+        [Fact]
+        public virtual SettingsTask Dictionary_of_strings_from_map_with_null_key() => VerifyAttempt<Dictionary<string, string>>("""{ "@type": "g:Map", "@value": [ null, "x", "b", "y" ] }""");
+
         // Only a null is a null, though. A value that cannot be read is no null value but no value,
         // and its entry is left out, whether the values could hold a null or not: a string that is
         // no number, a typed value whose @value is no number, an object.
@@ -2064,6 +2095,11 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
 
         [Fact]
         public virtual SettingsTask Object_with_initialized_member_that_is_no_number() => VerifyAttempt<ClassWithInitializedMember>("""{ "Name": "x", "Age": 5, "Initialized": "abc" }""");
+
+        // A member that is null, though, is no member that cannot be read: a null is what a string
+        // can hold, so the member is set to null, also over the value its initializer gave it.
+        [Fact]
+        public virtual SettingsTask Object_with_initialized_string_member_that_is_null() => VerifyAttempt<ClassWithInitializedStringMember>("""{ "Name": "x", "Initialized": null }""");
 
         [Fact]
         public virtual SettingsTask Object_from_double() => Verify<object>("1.2");
@@ -2590,6 +2626,19 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
                     "@value": [ { "key": "c", "value": { "@type": "g:Tree", "@value": [] } } ]
                   }
                 }
+              ]
+            }
+            """);
+
+        // A key cannot be null, in a tree as in a dictionary: an item whose key is null is left out,
+        // and the items around it are kept.
+        [Fact]
+        public virtual SettingsTask Tree_with_null_key() => Verify<Tree<string>>("""
+            {
+              "@type": "g:Tree",
+              "@value": [
+                { "key": null, "value": { "@type": "g:Tree", "@value": [] } },
+                { "key": "b", "value": { "@type": "g:Tree", "@value": [] } }
               ]
             }
             """);
