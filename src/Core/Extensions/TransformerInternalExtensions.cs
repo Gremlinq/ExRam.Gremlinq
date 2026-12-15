@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 using ExRam.Gremlinq.Core.Transformation;
 
 namespace ExRam.Gremlinq.Core
@@ -18,7 +16,7 @@ namespace ExRam.Gremlinq.Core
             public ITransformer Add(IConverterFactory converterFactory) => _transformer
                 .Add(converterFactory);
 
-            public bool TryTransform<TSource, TTarget>(TSource source, IGremlinQueryEnvironment environment, [NotNullWhen(true)] out TTarget? value) => throw new InvalidOperationException("""
+            public bool TryTransform<TSource, TTarget>(TSource source, IGremlinQueryEnvironment environment, out TTarget? value) => throw new InvalidOperationException("""
                 No deserializer configured!
                 In Gremlinq v12, query result deserialization has been decoupled from the core library.
                 To keep using Newtonsoft.Json as Json-deserialization mechanism, add a reference to

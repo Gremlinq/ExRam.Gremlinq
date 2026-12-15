@@ -124,7 +124,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                 ArgumentNullException.ThrowIfNull(defer);
                 ArgumentNullException.ThrowIfNull(recurse);
 
-                if (recurse.TryTransform(serialized, _environment, out IDictionary<string, object?>? dictionary))
+                if (recurse.TryTransform(serialized, _environment, out IDictionary<string, object?>? maybeDictionary) && maybeDictionary is { } dictionary)
                 {
                     value = new DynamicDictionary(dictionary);
                     return true;

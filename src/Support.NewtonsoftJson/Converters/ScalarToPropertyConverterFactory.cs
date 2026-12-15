@@ -32,7 +32,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                 ArgumentNullException.ThrowIfNull(defer);
                 ArgumentNullException.ThrowIfNull(recurse);
 
-                if (recurse.TryTransform<JValue, TTargetPropertyValue>(serialized, _environment, out var propertyValue))
+                if (recurse.TryTransform<JValue, TTargetPropertyValue>(serialized, _environment, out var maybePropertyValue) && maybePropertyValue is { } propertyValue)
                 {
                     if (_constructor(propertyValue) is { } requestedProperty)
                     {

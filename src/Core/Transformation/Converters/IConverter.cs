@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace ExRam.Gremlinq.Core.Transformation
 {
     /// <summary>
@@ -15,8 +13,9 @@ namespace ExRam.Gremlinq.Core.Transformation
         /// <param name="source">The source value.</param>
         /// <param name="defer">A transformer that delegates to the previous converters in the chain.</param>
         /// <param name="recurse">A transformer that delegates to all converters in the chain.</param>
-        /// <param name="value">When this method returns <c>true</c>, contains the converted value.</param>
-        /// <returns><c>true</c> if the conversion succeeded; otherwise, <c>false</c>.</returns>
-        bool TryConvert(TSource source, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value);
+        /// <param name="value">When this method returns <c>true</c>, contains the converted value. It may be <c>null</c>
+        /// when <typeparamref name="TTarget"/> can hold one: a <c>null</c> is a result of its own and ends the chain like any other.</param>
+        /// <returns><c>true</c> if the conversion succeeded; <c>false</c> to decline, so that the next converter is asked.</returns>
+        bool TryConvert(TSource source, ITransformer defer, ITransformer recurse, out TTarget? value);
     }
 }

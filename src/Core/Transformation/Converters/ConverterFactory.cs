@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace ExRam.Gremlinq.Core.Transformation
@@ -23,7 +22,7 @@ namespace ExRam.Gremlinq.Core.Transformation
                     _func = Unsafe.As<Func<TStaticSource, IGremlinQueryEnvironment, ITransformer, ITransformer, TTarget?>>(func);
                 }
 
-                bool IConverter<TSource, TTarget>.TryConvert(TSource source, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+                bool IConverter<TSource, TTarget>.TryConvert(TSource source, ITransformer defer, ITransformer recurse, out TTarget? value)
                 {
                     ArgumentNullException.ThrowIfNull(defer);
                     ArgumentNullException.ThrowIfNull(recurse);
@@ -72,7 +71,7 @@ namespace ExRam.Gremlinq.Core.Transformation
                     _func = (source, env, defer, recurse) => (TTarget?)(object?)func(source, env, defer, recurse);
                 }
 
-                bool IConverter<TSource, TTarget>.TryConvert(TSource source, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+                bool IConverter<TSource, TTarget>.TryConvert(TSource source, ITransformer defer, ITransformer recurse, out TTarget? value)
                 {
                     ArgumentNullException.ThrowIfNull(defer);
                     ArgumentNullException.ThrowIfNull(recurse);
@@ -155,7 +154,7 @@ namespace ExRam.Gremlinq.Core.Transformation
                     _environment = environment;
                 }
 
-                bool IConverter<TSource, TTarget>.TryConvert(TSource source, ITransformer defer, ITransformer recurse, [NotNullWhen(true)] out TTarget? value)
+                bool IConverter<TSource, TTarget>.TryConvert(TSource source, ITransformer defer, ITransformer recurse, out TTarget? value)
                 {
                     ArgumentNullException.ThrowIfNull(defer);
                     ArgumentNullException.ThrowIfNull(recurse);
@@ -186,6 +185,8 @@ namespace ExRam.Gremlinq.Core.Transformation
 
         /// <summary>
         /// Creates a converter factory from a function that converts from <typeparamref name="TStaticSource"/> to a struct type <typeparamref name="TStaticTarget"/>.
+        /// A <c>null</c> returned by <paramref name="func"/> declines the conversion, so that the next converter is asked; a converter
+        /// made here can therefore never answer <c>null</c>. To answer <c>null</c>, implement <see cref="IConverter{TSource, TTarget}"/> directly.
         /// </summary>
         /// <typeparam name="TStaticSource">The source type.</typeparam>
         /// <typeparam name="TStaticTarget">The target value type.</typeparam>
@@ -200,6 +201,8 @@ namespace ExRam.Gremlinq.Core.Transformation
 
         /// <summary>
         /// Creates a converter factory from a function that converts from <typeparamref name="TStaticSource"/> to a reference type <typeparamref name="TStaticTarget"/>.
+        /// A <c>null</c> returned by <paramref name="func"/> declines the conversion, so that the next converter is asked; a converter
+        /// made here can therefore never answer <c>null</c>. To answer <c>null</c>, implement <see cref="IConverter{TSource, TTarget}"/> directly.
         /// </summary>
         /// <typeparam name="TStaticSource">The source type.</typeparam>
         /// <typeparam name="TStaticTarget">The target reference type.</typeparam>

@@ -23,23 +23,23 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
         }
 
         [Fact]
-        public async Task Irrelevant() => await Verify(Transformer.Empty
-            .Add(Create<JObject, string>((_, _, _, _) => "should not be here"))
-            .TryTransformTo<string>().From("serialized", _environment));
+        public async Task Irrelevant() => await Verify(TryFrom<string>(Transformer.Empty
+            .Add(Create<JObject, string>((_, _, _, _) => "should not be here")),
+            "serialized",
+            _environment));
 
         [Fact]
-        public async Task More_specific_type_is_deserialized() => await Verify(_environment
-            .Deserializer
-            .TryTransformTo<object>().From(JObject.Parse("{ \"@type\": \"g:Date\", \"@value\": 1657527969000 }"), _environment));
+        public async Task More_specific_type_is_deserialized() => await Verify(TryFrom<object>(
+            _environment.Deserializer,
+            JObject.Parse("{ \"@type\": \"g:Date\", \"@value\": 1657527969000 }"),
+            _environment));
 
         [Fact]
         public async Task JObject_is_not_changed()
         {
             var original = JObject.Parse("{ \"prop1\": \"value\", \"prop2\": 1657527969000 }");
 
-            var deserialized = _environment
-                .Deserializer
-                .TryTransformTo<JObject>().From(original, _environment);
+            var deserialized = TryFrom<JObject>(_environment.Deserializer, original, _environment);
 
             deserialized
                 .Should()
@@ -51,9 +51,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
         {
             var original = JObject.Parse("{ \"prop1\": \"value\", \"prop2\": 1657527969000 }");
 
-            var deserialized = _environment
-                .Deserializer
-                .TryTransformTo<object>().From(original, _environment);
+            var deserialized = TryFrom<object>(_environment.Deserializer, original, _environment);
 
             deserialized
                 .Should()
@@ -67,9 +65,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
         {
             var original = JObject.Parse("{ \"prop1\": \"value\", \"prop2\": 1657527969000 }");
 
-            var deserialized = _environment
-                .Deserializer
-                .TryTransformTo<IDictionary<string, object>>().From(original, _environment);
+            var deserialized = TryFrom<IDictionary<string, object>>(_environment.Deserializer, original, _environment);
 
             deserialized
                 .Should()
@@ -83,9 +79,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
         {
             var original = JObject.Parse("{ \"@type\": \"g:unknown\", \"@value\": { \"prop1\": \"value\", \"prop2\": 1657527969000 } }");
 
-            var deserialized = _environment
-                .Deserializer
-                .TryTransformTo<IDictionary<string, object>>().From(original, _environment);
+            var deserialized = TryFrom<IDictionary<string, object>>(_environment.Deserializer, original, _environment);
 
             deserialized
                 .Should()
@@ -99,9 +93,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
         {
             var original = JObject.Parse("{ \"@type\": \"g:Map\", \"@value\": [ \"name\", \"Daniel Weber\", \"timestamp\", { \"@type\": \"g:Date\", \"@value\": 1689868807115 } ] }");
 
-            var deserialized = _environment
-                .Deserializer
-                .TryTransformTo<object>().From(original, _environment);
+            var deserialized = TryFrom<object>(_environment.Deserializer, original, _environment);
 
             deserialized
                 .Should()
@@ -115,9 +107,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
         {
             var original = JObject.Parse("{ \"@type\": \"g:Map\", \"@value\": [ \"name\", \"A name\", \"timestamp\", { \"@type\": \"g:Date\", \"@value\": 1689868807115 } ] }");
 
-            var deserialized = _environment
-                .Deserializer
-                .TryTransformTo<dynamic>().From(original, _environment);
+            var deserialized = TryFrom<dynamic>(_environment.Deserializer, original, _environment);
 
             var name = deserialized!.name;
             var timestamp = deserialized.timestamp;
@@ -130,25 +120,26 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
         {
             var original = JObject.Parse("{ \"prop1\": \"value\", \"prop2\": 1657527969000 }");
 
-            var deserialized = _environment
+            var deserializer = _environment
                 .Deserializer
                 .Add(Create<JObject, IDictionary<string, object?>>((static (jObject, env, _, recurse) =>
                 {
-                    if (recurse.TryTransformTo<JObject>().From(jObject, env) is { } processedFragment)
+                    if (TryFrom<JObject>(recurse, jObject, env) is { } processedFragment)
                     {
                         var dict = new Dictionary<string, object?>();
 
                         foreach (var property in processedFragment)
                         {
-                            dict.TryAdd(property.Key, recurse.TryTransformTo<object>().From(property.Value, env));
+                            dict.TryAdd(property.Key, TryFrom<object>(recurse, property.Value, env));
                         }
 
                         return dict;
                     }
 
                     return null;
-                })))
-                .TryTransformTo<IDictionary<string, object>>().From(original, _environment);
+                })));
+
+            var deserialized = TryFrom<IDictionary<string, object>>(deserializer, original, _environment);
 
             deserialized
                 .Should()
@@ -212,9 +203,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
         {
             var dateTime = new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Unspecified);
 
-            var actual = _environment
-                .Deserializer
-                .TryTransformTo<DateTime>().From(new JValue(dateTime), _environment);
+            var actual = TryFrom<DateTime>(_environment.Deserializer, new JValue(dateTime), _environment);
 
             actual
                 .Should()
@@ -230,9 +219,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
         {
             var dateTimeOffset = new DateTimeOffset(2020, 1, 2, 3, 4, 5, TimeSpan.FromHours(2));
 
-            var dateTime = _environment
-                .Deserializer
-                .TryTransformTo<DateTime>().From(new JValue(dateTimeOffset), _environment);
+            var dateTime = TryFrom<DateTime>(_environment.Deserializer, new JValue(dateTimeOffset), _environment);
 
             dateTime
                 .Should()
@@ -246,9 +233,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
         [Fact]
         public void DateTimeOffset_from_token_holding_DateTime()
         {
-            _environment
-                .Deserializer
-                .TryTransformTo<DateTimeOffset>().From(new JValue(new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc)), _environment)
+            TryFrom<DateTimeOffset>(_environment.Deserializer, new JValue(new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc)), _environment)
                 .Should()
                 .Be(new DateTimeOffset(2020, 1, 2, 3, 4, 5, TimeSpan.Zero));
         }
@@ -258,9 +243,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
         {
             var dateTimeOffset = new DateTimeOffset(2020, 1, 2, 3, 4, 5, TimeSpan.FromHours(2));
 
-            var actual = _environment
-                .Deserializer
-                .TryTransformTo<DateTimeOffset>().From(new JValue(dateTimeOffset), _environment);
+            var actual = TryFrom<DateTimeOffset>(_environment.Deserializer, new JValue(dateTimeOffset), _environment);
 
             actual
                 .Should()
@@ -276,9 +259,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
         {
             var environment = WithNativeDateTimeKind();
 
-            environment
-                .Serializer
-                .TryTransformTo<object>().From(DateTimeKind.Utc, environment)
+            TryFrom<object>(environment.Serializer, DateTimeKind.Utc, environment)
                 .Should()
                 .Be("utc");
         }
@@ -288,12 +269,21 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
         {
             var environment = WithNativeDateTimeKind();
 
-            environment
-                .Deserializer
-                .TryTransformTo<DateTimeKind>().From(new JValue("Utc"), environment)
+            TryFrom<DateTimeKind>(environment.Deserializer, new JValue("Utc"), environment)
                 .Should()
                 .Be(DateTimeKind.Utc);
         }
+
+        // TransformTo<T>().TryFrom with null for a decline, as these tests were written with.
+        private static TTarget? TryFrom<TTarget>(ITransformer transformer, object? source, IGremlinQueryEnvironment environment)
+            where TTarget : class => transformer.TransformTo<TTarget>().TryFrom(source, environment, out var value)
+                ? value
+                : null;
+
+        private static TTarget? TryFrom<TTarget>(ITransformer transformer, object? source, IGremlinQueryEnvironment environment, TTarget? _ = null)
+            where TTarget : struct => transformer.TransformTo<TTarget>().TryFrom(source, environment, out var value)
+                ? value
+                : null;
 
         private IGremlinQueryEnvironment WithNativeDateTimeKind() => _environment
             .RegisterNativeType<DateTimeKind, string>(

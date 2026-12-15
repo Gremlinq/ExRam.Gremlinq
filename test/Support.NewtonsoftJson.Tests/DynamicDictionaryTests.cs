@@ -27,7 +27,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson.Tests
 
             return _environment
                 .Deserializer
-                .TryTransformTo<object>().From(jObject, _environment)!;
+                .TransformTo<object>().From(jObject, _environment);
         }
 
         [Fact]

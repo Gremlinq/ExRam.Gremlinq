@@ -26,9 +26,11 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
 
                 if (jObject.LooksLikeElement(out var idToken, out var label, out var maybePropertiesObject))
                 {
-                    if (recurse.TryTransform(maybePropertiesObject ?? EmptyJObject, _environment, out value))
+                    if (recurse.TryTransform(maybePropertiesObject ?? EmptyJObject, _environment, out TTarget? maybeElement) && maybeElement is { } element)
                     {
-                        value.SetIdAndLabel(idToken, label, _environment, recurse);
+                        element.SetIdAndLabel(idToken, label, _environment, recurse);
+
+                        value = element;
                         return true;
                     }
                 }

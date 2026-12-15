@@ -45,12 +45,12 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                 ArgumentNullException.ThrowIfNull(defer);
                 ArgumentNullException.ThrowIfNull(recurse);
 
-                if (source.TryGetValue("value", StringComparison.OrdinalIgnoreCase, out var valueToken) && recurse.TryTransform<JToken, TValue>(valueToken, Environment, out var propertyValue))
+                if (source.TryGetValue("value", StringComparison.OrdinalIgnoreCase, out var valueToken) && recurse.TryTransform<JToken, TValue>(valueToken, Environment, out var maybePropertyValue) && maybePropertyValue is { } propertyValue)
                 {
                     value = _constructor(propertyValue);
 
                     if (source.TryGetValue("key", StringComparison.OrdinalIgnoreCase, out var keyToken))
-                        KeySetter(value, recurse.TryTransformTo<string>().From(keyToken, Environment));
+                        KeySetter(value, recurse.TransformTo<string>().TryFrom(keyToken, Environment, out var key) ? key : null);
 
                     SetMembers(value, source, recurse);
 
@@ -89,10 +89,10 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
             protected override void SetMembers(TProperty property, JObject source, ITransformer recurse)
             {
                 if (source.TryGetValue("id", StringComparison.OrdinalIgnoreCase, out var idToken))
-                    IdSetter(property, recurse.TryTransformTo<object>().From(idToken, Environment));
+                    IdSetter(property, recurse.TransformTo<object>().TryFrom(idToken, Environment, out var id) ? id : null);
 
                 if (source.TryGetValue("label", StringComparison.OrdinalIgnoreCase, out var labelToken))
-                    LabelSetter(property, recurse.TryTransformTo<string>().From(labelToken, Environment));
+                    LabelSetter(property, recurse.TransformTo<string>().TryFrom(labelToken, Environment, out var label) ? label : null);
 
                 if (source.TryGetValue("properties", StringComparison.OrdinalIgnoreCase, out var propertiesToken) && recurse.TryTransform<JToken, TMeta>(propertiesToken, Environment, out var properties))
                     property.Properties = properties;

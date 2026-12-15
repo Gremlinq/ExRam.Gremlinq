@@ -8,8 +8,8 @@ namespace ExRam.Gremlinq.Core.Tests
     {
         [Fact]
         public async Task Empty() => Deserializer.Default
-            .Invoking(_ => _
-                .TryTransformTo<string>().From(42, GremlinQueryEnvironment.Invalid))
+            .Invoking(deserializer => deserializer
+                .TransformTo<string>().TryFrom(42, GremlinQueryEnvironment.Invalid, out _))
             .Should()
             .Throw<InvalidOperationException>();
     }

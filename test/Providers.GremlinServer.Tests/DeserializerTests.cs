@@ -13,8 +13,8 @@ namespace ExRam.Gremlinq.Providers.GremlinServer.Tests
                 .AtLocalhost())
             .AsAdmin()
             .Environment.Deserializer
-            .Invoking(_ => _
-                .TryTransformTo<string>().From(42, GremlinQueryEnvironment.Invalid))
+            .Invoking(deserializer => deserializer
+                .TransformTo<string>().TryFrom(42, GremlinQueryEnvironment.Invalid, out _))
             .Should()
             .Throw<InvalidOperationException>();
     }

@@ -59,7 +59,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                         }
                         else if (recurse.TryTransform<JToken, TTargetItem>(source[i], environment, out var item2))
                         {
-                            yield return item2;
+                            yield return item2!;
                         }
                     }
                 }
@@ -81,7 +81,7 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
                         if ((setArray[i].Type == JTokenType.Null || recurse.TryTransform(setArray[i], environment, out element)) && recurse.TryTransform<JToken, int>(setArray[i + 1], environment, out var bulk))
                         {
                             for (var j = 0; j < bulk; j++)
-                                yield return element;
+                                yield return element!;
                         }
                     }
                 }
