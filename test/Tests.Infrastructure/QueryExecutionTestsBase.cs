@@ -574,6 +574,24 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
             .Verify();
 
         [Fact]
+        public virtual SettingsTask And_discard() => _g
+            .V<RichVertex>()
+            .And(
+                __ => __.Discard())
+            .Verify();
+
+        [Fact]
+        public virtual SettingsTask And_discard_with_sideEffect() => _g
+            .V<RichVertex>()
+            .And(
+                __ => __
+                    .Aggregate((__, _) => __
+                        .Discard()),
+                __ => __
+                    .OutE())
+            .Verify();
+
+        [Fact]
         public virtual SettingsTask And_identity() => _g
             .V<RichVertex>()
             .And(
@@ -601,24 +619,6 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
                 __ => __.Or(
                     __ => __),
                 __ => __.Out())
-            .Verify();
-
-        [Fact]
-        public virtual SettingsTask And_none() => _g
-            .V<RichVertex>()
-            .And(
-                __ => __.Discard())
-            .Verify();
-
-        [Fact]
-        public virtual SettingsTask And_none_with_sideEffect() => _g
-            .V<RichVertex>()
-            .And(
-                __ => __
-                    .Aggregate((__, _) => __
-                        .Discard()),
-                __ => __
-                    .OutE())
             .Verify();
 
         [Fact]
@@ -1123,6 +1123,19 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
             .V()
             .Fold()
             .DedupLocal()
+            .Verify();
+
+        [Fact]
+        public virtual SettingsTask Discard() => _g
+            .V<RichVertex>()
+            .Discard()
+            .Verify();
+
+        [Fact]
+        public virtual SettingsTask Discard_Discard() => _g
+            .V<RichVertex>()
+            .Discard()
+            .Discard()
             .Verify();
 
         [Fact]
@@ -1842,19 +1855,6 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
             .Verify();
 
         [Fact]
-        public virtual SettingsTask None() => _g
-            .V<RichVertex>()
-            .Discard()
-            .Verify();
-
-        [Fact]
-        public virtual SettingsTask None_None() => _g
-            .V<RichVertex>()
-            .Discard()
-            .Discard()
-            .Verify();
-
-        [Fact]
         public virtual SettingsTask Not1() => _g
             .V()
             .Not(__ => __.Out<RichEdge>())
@@ -1925,6 +1925,38 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
             .Verify();
 
         [Fact]
+        public virtual SettingsTask Or_discard() => _g
+            .V<RichVertex>()
+            .Or(
+                __ => __
+                    .OutE()
+                    .Discard(),
+                __ => __
+                    .OutE())
+            .Verify();
+
+        [Fact]
+        public virtual SettingsTask Or_discard_with_predicate() => _g
+            .V<RichVertex>()
+            .Or(
+                __ => __
+                    .Discard(),
+                __ => __
+                    .Where(x => x.Age > 36))
+            .Verify();
+
+        [Fact]
+        public virtual SettingsTask Or_discard_with_sideEffect() => _g
+            .V<RichVertex>()
+            .Or(
+                __ => __
+                    .Aggregate((__, _) => __
+                        .Discard()),
+                __ => __
+                    .OutE())
+            .Verify();
+
+        [Fact]
         public virtual SettingsTask Or_identity() => _g
             .V<RichVertex>()
             .Or(
@@ -1957,38 +1989,6 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
                     .And(
                         __ => __,
                         __ => __))
-            .Verify();
-
-        [Fact]
-        public virtual SettingsTask Or_none() => _g
-            .V<RichVertex>()
-            .Or(
-                __ => __
-                    .OutE()
-                    .Discard(),
-                __ => __
-                    .OutE())
-            .Verify();
-
-        [Fact]
-        public virtual SettingsTask Or_none_with_predicate() => _g
-            .V<RichVertex>()
-            .Or(
-                __ => __
-                    .Discard(),
-                __ => __
-                    .Where(x => x.Age > 36))
-            .Verify();
-
-        [Fact]
-        public virtual SettingsTask Or_none_with_sideEffect() => _g
-            .V<RichVertex>()
-            .Or(
-                __ => __
-                    .Aggregate((__, _) => __
-                        .Discard()),
-                __ => __
-                    .OutE())
             .Verify();
 
         [Fact]
@@ -4610,6 +4610,12 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
             .Verify();
 
         [Fact]
+        public virtual SettingsTask Where_discard_traversal() => _g
+            .V<RichVertex>()
+            .Where(_ => _.Discard())
+            .Verify();
+
+        [Fact]
         public virtual SettingsTask Where_disjunction() => _g
             .V<RichVertex>()
             .Where(t => t.Age == 21 || t.Age == 42)
@@ -4686,13 +4692,7 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
             .Verify();
 
         [Fact]
-        public virtual SettingsTask Where_none_traversal() => _g
-            .V<RichVertex>()
-            .Where(_ => _.Discard())
-            .Verify();
-
-        [Fact]
-        public virtual SettingsTask Where_not_none() => _g
+        public virtual SettingsTask Where_not_discard() => _g
             .V<RichVertex>()
             .Where(_ => _
                 .Not(_ => _
@@ -4770,18 +4770,18 @@ namespace ExRam.Gremlinq.Tests.Infrastructure
             .Verify();
 
         [Fact]
-        public virtual SettingsTask Where_or_identity() => _g
-            .V<RichVertex>()
-            .Where(_ => _
-                .Or(_ => _))
-            .Verify();
-
-        [Fact]
-        public virtual SettingsTask Where_or_none_traversal() => _g
+        public virtual SettingsTask Where_or_discard_traversal() => _g
             .V<RichVertex>()
             .Where(_ => _
                 .Or(_ => _
                     .Discard()))
+            .Verify();
+
+        [Fact]
+        public virtual SettingsTask Where_or_identity() => _g
+            .V<RichVertex>()
+            .Where(_ => _
+                .Or(_ => _))
             .Verify();
 
         [Fact]

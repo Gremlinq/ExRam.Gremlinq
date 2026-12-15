@@ -16,15 +16,15 @@ namespace ExRam.Gremlinq.Providers.Neptune.Tests
 
         // 3.8 renamed none() to discard():
         // https://tinkerpop.apache.org/docs/3.8.0/upgrade/#none-and-discard
-        public override SettingsTask And_none() => base.And_none().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
+        public override SettingsTask And_discard() => base.And_discard().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
 
-        public override SettingsTask And_none_with_sideEffect() => base.And_none_with_sideEffect().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
+        public override SettingsTask And_discard_with_sideEffect() => base.And_discard_with_sideEffect().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
 
-        public override SettingsTask None() => base.None().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
+        public override SettingsTask Discard() => base.Discard().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
 
-        public override SettingsTask None_None() => base.None_None().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
+        public override SettingsTask Discard_Discard() => base.Discard_Discard().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
 
-        public override SettingsTask Or_none_with_sideEffect() => base.Or_none_with_sideEffect().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
+        public override SettingsTask Or_discard_with_sideEffect() => base.Or_discard_with_sideEffect().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
 
         public override SettingsTask Project2_guarded() => base.Project2_guarded().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
 
@@ -38,13 +38,13 @@ namespace ExRam.Gremlinq.Providers.Neptune.Tests
 
         public override SettingsTask Where_constant_bool_field_false() => base.Where_constant_bool_field_false().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
 
-        public override SettingsTask Where_empty_array_intersects_property_array() => base.Where_empty_array_intersects_property_array().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
+        public override SettingsTask Where_discard_traversal() => base.Where_discard_traversal().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
 
-        public override SettingsTask Where_none_traversal() => base.Where_none_traversal().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
+        public override SettingsTask Where_empty_array_intersects_property_array() => base.Where_empty_array_intersects_property_array().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
 
         public override SettingsTask Where_or_dead_traversal() => base.Where_or_dead_traversal().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
 
-        public override SettingsTask Where_or_none_traversal() => base.Where_or_none_traversal().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
+        public override SettingsTask Where_or_discard_traversal() => base.Where_or_discard_traversal().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
 
         public override SettingsTask Where_property_array_intersects_empty_array() => base.Where_property_array_intersects_empty_array().UseSnapshotDirectoryAndNameOf<SerializationTestsEngine15>();
 
