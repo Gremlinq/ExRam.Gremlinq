@@ -250,15 +250,24 @@ namespace ExRam.Gremlinq.Core
         where TTargetQuery : ExRam.Gremlinq.Core.IGremlinQueryBase
     {
         ExRam.Gremlinq.Core.IChooseBuilderWithCase<TSourceQuery, TElement, TTargetQuery> Case(TElement element, System.Func<TSourceQuery, TTargetQuery> continuation);
-        ExRam.Gremlinq.Core.IChooseBuilderWithCaseOrDefault<TTargetQuery> Default(System.Func<TSourceQuery, TTargetQuery> continuation);
+        ExRam.Gremlinq.Core.IChooseBuilderWithDefault<TSourceQuery, TTargetQuery> Default(System.Func<TSourceQuery, TTargetQuery> continuation);
+        ExRam.Gremlinq.Core.IChooseBuilderWithCaseOrDefault<TTargetQuery> Unproductive(System.Func<TSourceQuery, TTargetQuery> continuation);
     }
     public interface IChooseBuilderWithCondition<out TSourceQuery, in TElement>
         where out TSourceQuery : ExRam.Gremlinq.Core.IGremlinQueryBase
     {
         ExRam.Gremlinq.Core.IChooseBuilderWithCase<TSourceQuery, TElement, TTargetQuery> Case<TTargetQuery>(TElement element, System.Func<TSourceQuery, TTargetQuery> continuation)
             where TTargetQuery : ExRam.Gremlinq.Core.IGremlinQueryBase;
-        ExRam.Gremlinq.Core.IChooseBuilderWithCaseOrDefault<TTargetQuery> Default<TTargetQuery>(System.Func<TSourceQuery, TTargetQuery> continuation)
+        ExRam.Gremlinq.Core.IChooseBuilderWithDefault<TSourceQuery, TTargetQuery> Default<TTargetQuery>(System.Func<TSourceQuery, TTargetQuery> continuation)
             where TTargetQuery : ExRam.Gremlinq.Core.IGremlinQueryBase;
+        ExRam.Gremlinq.Core.IChooseBuilderWithCaseOrDefault<TTargetQuery> Unproductive<TTargetQuery>(System.Func<TSourceQuery, TTargetQuery> continuation)
+            where TTargetQuery : ExRam.Gremlinq.Core.IGremlinQueryBase;
+    }
+    public interface IChooseBuilderWithDefault<out TSourceQuery, TTargetQuery> : ExRam.Gremlinq.Core.IChooseBuilderWithCaseOrDefault<TTargetQuery>
+        where out TSourceQuery : ExRam.Gremlinq.Core.IGremlinQueryBase
+        where TTargetQuery : ExRam.Gremlinq.Core.IGremlinQueryBase
+    {
+        ExRam.Gremlinq.Core.IChooseBuilderWithCaseOrDefault<TTargetQuery> Unproductive(System.Func<TSourceQuery, TTargetQuery> continuation);
     }
     public interface IChooseBuilder<out TSourceQuery>
         where out TSourceQuery : ExRam.Gremlinq.Core.IGremlinQueryBase
