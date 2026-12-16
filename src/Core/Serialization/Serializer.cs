@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Immutable;
+using ExRam.Gremlinq.Core.Projections;
 using ExRam.Gremlinq.Core.Steps;
 using ExRam.Gremlinq.Core.Transformation;
 using Gremlin.Net.Process.Traversal;
@@ -102,6 +103,11 @@ namespace ExRam.Gremlinq.Core.Serialization
         /// <summary>
         /// The default serializer transformer that converts query steps to Gremlin bytecode instructions.
         /// </summary>
+        /// <remarks>
+        /// The instructions of a projection are serialized once per environment. The instructions of a <see cref="Bytecode"/>
+        /// serialized from a query may therefore be shared with other <see cref="Bytecode"/> instances of the same environment
+        /// and must not be changed.
+        /// </remarks>
         public static readonly ITransformer Default = Transformer.SerializerEmpty
             .AddBaseConverters()
             .AddDefaultStepConverters();
@@ -109,200 +115,39 @@ namespace ExRam.Gremlinq.Core.Serialization
         private static ITransformer AddBaseConverters(this ITransformer serializer) => serializer
             .Add(Chain<IGremlinQueryBase, Bytecode, GroovyGremlinScript>())
             .Add(Chain<IGremlinQueryBase, Bytecode, RequestMessage>())
-            .Add(Chain<IGremlinQueryBase, Traversal, Bytecode>())
-
             .Add(ConverterFactory
-                .Create<IGremlinQueryBase, Traversal>((query, env, _, _) => query
-                   .ToTraversal()
-                   .IncludeProjection(env)))
+                .Create<IGremlinQueryBase, Bytecode>((query, env, _, recurse) =>
+                {
+                    var traversal = query.ToTraversal();
+                    var bytecode = recurse
+                        .TransformTo<Bytecode>()
+                        .From(traversal, env);
+
+                    if (traversal.Projection != Projection.Empty)
+                    {
+                        bytecode.StepInstructions.AddRange(env is ICachingGremlinQueryEnvironment cachingEnvironment && ReferenceEquals(recurse, env.Serializer)
+                            ? cachingEnvironment.GetOrAddProjectionInstructions(traversal.Projection, static (projection, env) => GetProjectionInstructions(projection, env, env.Serializer))
+                            : GetProjectionInstructions(traversal.Projection, env, recurse));
+                    }
+
+                    return bytecode;
+                }))
             .Add(new StepLabelSupportConverterFactory())
+            .Add(ConverterFactory
+                .Create<Traversal, Instruction[]>((traversal, env, _, recurse) =>
+                {
+                    var instructions = new List<Instruction>();
+
+                    AddSteps(traversal.Steps, null, instructions, false, env, recurse);
+
+                    return instructions.ToArray();
+                }))
             .Add(ConverterFactory
                 .Create<Traversal, Bytecode>((traversal, env, _, recurse) =>
                 {
-                    static void AddTraversal(Traversal traversal, Bytecode byteCode, IGremlinQueryEnvironment env, ITransformer recurse)
-                    {
-                        AddSteps(traversal.Steps, byteCode, true, env, recurse);
-                    }
-
-                    static void AddInstruction(Instruction instruction, Bytecode byteCode, bool isSourceInstruction, IGremlinQueryEnvironment env, ITransformer recurse)
-                    {
-                        static void AddInnerInstruction(Instruction instruction, Bytecode byteCode, bool isSourceInstruction)
-                        {
-                            if (isSourceInstruction)
-                            {
-                                if (byteCode.StepInstructions.Count != 0)
-                                    throw new InvalidOperationException("Attempted to add a source instruction after a step instruction has already been added.");
-
-                                byteCode.SourceInstructions.Add(instruction);
-                            }
-                            else
-                                byteCode.StepInstructions.Add(instruction);
-                        }
-
-                        if (recurse.TryTransform(instruction, env, out object? expansion))
-                        {
-                            if (expansion is Instruction[] expandedInnerInstructions)
-                            {
-                                foreach (var expandedInnerInstruction in expandedInnerInstructions)
-                                {
-                                    AddInnerInstruction(expandedInnerInstruction, byteCode, isSourceInstruction);
-                                }
-                            }
-                            else if (expansion is Instruction expandedInstruction)
-                                AddInnerInstruction(expandedInstruction, byteCode, isSourceInstruction);
-                            else
-                                AddInnerInstruction(instruction, byteCode, isSourceInstruction);
-                        }
-                        else
-                            AddInnerInstruction(instruction, byteCode, isSourceInstruction);
-                    }
-
-                    static void AddStep(Step step, Bytecode byteCode, bool isSourceStep, IGremlinQueryEnvironment env, ITransformer recurse)
-                    {
-                        if (recurse.TryTransform(step, env, out object? expansion)) 
-                        {
-                            if (expansion is Instruction instruction)
-                                AddInstruction(instruction, byteCode, isSourceStep, env, recurse);
-                            else if (expansion is Instruction[] instructions)
-                            {
-                                foreach (var expandedInstruction in instructions)
-                                {
-                                    AddInstruction(expandedInstruction, byteCode, isSourceStep, env, recurse);
-                                }
-                            }
-                            else if (expansion is Step expandedStep)
-                            {
-                                if (!ReferenceEquals(step, expandedStep))
-                                    AddStep(expandedStep, byteCode, isSourceStep, env, recurse);
-                            }
-                            else if (expansion is Step[] expandedSteps)
-                            {
-                                foreach (var innerExpandedStep in expandedSteps)
-                                {
-                                    AddStep(innerExpandedStep, byteCode, isSourceStep, env, recurse);
-                                }
-                            }
-                            else if (expansion is Traversal traversal)
-                                AddTraversal(traversal, byteCode, env, recurse);
-                        }
-                    }
-
-                    static void AddSteps(ReadOnlySpan<Step> steps, Bytecode byteCode, bool isSourceStep, IGremlinQueryEnvironment env, ITransformer recurse)
-                    {
-                        for (var i = 0; i < steps.Length; i++)
-                        {
-                            var j = i + 1;
-                            var step = steps[i];
-
-                            if (step is ISourceStep)
-                            {
-                                if (!isSourceStep)
-                                    throw new InvalidOperationException("Attempted to add a source instruction after a step instruction has already been added.");
-                            }
-                            else if (isSourceStep)
-                            {
-                                AddSteps(steps[i..], byteCode, false, env, recurse);
-
-                                return;
-                            }
-
-                            if (step is AsStep asStep)
-                            {
-                                AddStep(asStep, byteCode, isSourceStep, env, recurse);
-
-                                for (; j < steps.Length; j++)
-                                {
-                                    if (steps[j] is SelectStepLabelStep { StepLabels: [var selectedStepLabel] } && ReferenceEquals(asStep.StepLabel, selectedStepLabel))
-                                        continue;
-
-                                    if (steps[j] is AsStep { StepLabel: { } markedStepLabel } && markedStepLabel.Equals(asStep.StepLabel))
-                                        continue;
-
-                                    break;
-                                }
-
-                                i = j - 1;
-                            }
-                            else if (step is IdentityStep identityStep)
-                            {
-                                AddStep(identityStep, byteCode, isSourceStep, env, recurse);
-
-                                for (; j < steps.Length; j++)
-                                {
-                                    if (steps[j] is IdentityStep)
-                                        continue;
-
-                                    break;
-                                }
-
-                                i = j - 1;
-                            }
-                            else if (step.IsDiscard())
-                            {
-                                AddStep(step, byteCode, isSourceStep, env, recurse);
-
-                                for (; j < steps.Length; j++)
-                                {
-                                    if (steps[j].IsDiscard())
-                                        continue;
-
-                                    break;
-                                }
-
-                                i = j - 1;
-                            }
-                            else if (step is HasLabelStep hasLabelStep1)
-                            {
-                                Step newStep = hasLabelStep1;
-
-                                for (; j < steps.Length; j++)
-                                {
-                                    if (steps[j] is HasLabelStep hasLabelStep2)
-                                    {
-                                        if (newStep is HasLabelStep newHasLabelStep)
-                                        {
-                                            var intersection = hasLabelStep2.Labels
-                                                .Intersect(newHasLabelStep.Labels)
-                                                .ToImmutableArray();
-
-                                            newStep = intersection.Length > 0
-                                                ? new HasLabelStep(intersection)
-                                                : env.GetDiscardStep();
-                                        }
-
-                                        continue;
-                                    }
-
-                                    break;
-                                }
-
-                                AddStep(newStep, byteCode, isSourceStep, env, recurse);
-                                i = j - 1;
-                            }
-                            else if (step is HasPredicateStep hasPredicateStep1)
-                            {
-                                for (; j < steps.Length; j++)
-                                {
-                                    if (steps[j] is HasPredicateStep hasPredicateStep2 && hasPredicateStep1.Key == hasPredicateStep2.Key)
-                                    {
-                                        hasPredicateStep1 = new HasPredicateStep(hasPredicateStep2.Key, hasPredicateStep1.Predicate.And(hasPredicateStep2.Predicate));
-                                        continue;
-                                    }
-
-                                    break;
-                                }
-
-                                AddStep(hasPredicateStep1, byteCode, isSourceStep, env, recurse);
-                                i = j - 1;
-                            }
-                            else if (!(step is InjectStep { Elements.Length: 1 } && i == 0 && steps.Length > 1 && (steps[1] is VStep || steps[1] is EStep)))
-                                AddStep(step, byteCode, isSourceStep, env, recurse);
-                        }
-                    }
-
                     var byteCode = new Bytecode();
 
-                    AddTraversal(traversal, byteCode, env, recurse);
+                    AddTraversal(traversal, byteCode.SourceInstructions, byteCode.StepInstructions, env, recurse);
 
                     return byteCode;
                 }))
@@ -349,6 +194,188 @@ namespace ExRam.Gremlinq.Core.Serialization
             }))
             .Add(Create<TextP, TextP>((textP, _, _, _) => textP))
             .Add(Create<Type, Type>((type, _, _, _) => type));
+
+        private static Instruction[] GetProjectionInstructions(Projection projection, IGremlinQueryEnvironment environment, ITransformer recurse) => recurse
+            .TransformTo<Instruction[]>()
+            .From(projection.ToTraversal(environment), environment);
+
+        private static void AddTraversal(Traversal traversal, List<Instruction>? maybeSourceInstructions, List<Instruction> stepInstructions, IGremlinQueryEnvironment env, ITransformer recurse) => AddSteps(traversal.Steps, maybeSourceInstructions, stepInstructions, true, env, recurse);
+
+        private static void AddInstruction(Instruction instruction, List<Instruction>? maybeSourceInstructions, List<Instruction> stepInstructions, bool isSourceInstruction, IGremlinQueryEnvironment env, ITransformer recurse)
+        {
+            static void AddInnerInstruction(Instruction instruction, List<Instruction>? maybeSourceInstructions, List<Instruction> stepInstructions, bool isSourceInstruction)
+            {
+                if (isSourceInstruction)
+                {
+                    if (stepInstructions.Count == 0 && maybeSourceInstructions is { } sourceInstructions)
+                        sourceInstructions.Add(instruction);
+                    else
+                        throw new InvalidOperationException("Attempted to add a source instruction after a step instruction has already been added.");
+                }
+                else
+                    stepInstructions.Add(instruction);
+            }
+
+            if (recurse.TryTransform(instruction, env, out object? expansion))
+            {
+                if (expansion is Instruction[] expandedInnerInstructions)
+                {
+                    foreach (var expandedInnerInstruction in expandedInnerInstructions)
+                    {
+                        AddInnerInstruction(expandedInnerInstruction, maybeSourceInstructions, stepInstructions, isSourceInstruction);
+                    }
+                }
+                else if (expansion is Instruction expandedInstruction)
+                    AddInnerInstruction(expandedInstruction, maybeSourceInstructions, stepInstructions, isSourceInstruction);
+                else
+                    AddInnerInstruction(instruction, maybeSourceInstructions, stepInstructions, isSourceInstruction);
+            }
+            else
+                AddInnerInstruction(instruction, maybeSourceInstructions, stepInstructions, isSourceInstruction);
+        }
+
+        private static void AddStep(Step step, List<Instruction>? maybeSourceInstructions, List<Instruction> stepInstructions, bool isSourceStep, IGremlinQueryEnvironment env, ITransformer recurse)
+        {
+            if (recurse.TryTransform(step, env, out object? expansion)) 
+            {
+                if (expansion is Instruction instruction)
+                    AddInstruction(instruction, maybeSourceInstructions, stepInstructions, isSourceStep, env, recurse);
+                else if (expansion is Instruction[] instructions)
+                {
+                    foreach (var expandedInstruction in instructions)
+                    {
+                        AddInstruction(expandedInstruction, maybeSourceInstructions, stepInstructions, isSourceStep, env, recurse);
+                    }
+                }
+                else if (expansion is Step expandedStep)
+                {
+                    if (!ReferenceEquals(step, expandedStep))
+                        AddStep(expandedStep, maybeSourceInstructions, stepInstructions, isSourceStep, env, recurse);
+                }
+                else if (expansion is Step[] expandedSteps)
+                {
+                    foreach (var innerExpandedStep in expandedSteps)
+                    {
+                        AddStep(innerExpandedStep, maybeSourceInstructions, stepInstructions, isSourceStep, env, recurse);
+                    }
+                }
+                else if (expansion is Traversal traversal)
+                    AddTraversal(traversal, maybeSourceInstructions, stepInstructions, env, recurse);
+            }
+        }
+
+        private static void AddSteps(ReadOnlySpan<Step> steps, List<Instruction>? maybeSourceInstructions, List<Instruction> stepInstructions, bool isSourceStep, IGremlinQueryEnvironment env, ITransformer recurse)
+        {
+            for (var i = 0; i < steps.Length; i++)
+            {
+                var j = i + 1;
+                var step = steps[i];
+
+                if (step is ISourceStep)
+                {
+                    if (!isSourceStep)
+                        throw new InvalidOperationException("Attempted to add a source instruction after a step instruction has already been added.");
+                }
+                else if (isSourceStep)
+                {
+                    AddSteps(steps[i..], maybeSourceInstructions, stepInstructions, false, env, recurse);
+
+                    return;
+                }
+
+                if (step is AsStep asStep)
+                {
+                    AddStep(asStep, maybeSourceInstructions, stepInstructions, isSourceStep, env, recurse);
+
+                    for (; j < steps.Length; j++)
+                    {
+                        if (steps[j] is SelectStepLabelStep { StepLabels: [var selectedStepLabel] } && ReferenceEquals(asStep.StepLabel, selectedStepLabel))
+                            continue;
+
+                        if (steps[j] is AsStep { StepLabel: { } markedStepLabel } && markedStepLabel.Equals(asStep.StepLabel))
+                            continue;
+
+                        break;
+                    }
+
+                    i = j - 1;
+                }
+                else if (step is IdentityStep identityStep)
+                {
+                    AddStep(identityStep, maybeSourceInstructions, stepInstructions, isSourceStep, env, recurse);
+
+                    for (; j < steps.Length; j++)
+                    {
+                        if (steps[j] is IdentityStep)
+                            continue;
+
+                        break;
+                    }
+
+                    i = j - 1;
+                }
+                else if (step.IsDiscard())
+                {
+                    AddStep(step, maybeSourceInstructions, stepInstructions, isSourceStep, env, recurse);
+
+                    for (; j < steps.Length; j++)
+                    {
+                        if (steps[j].IsDiscard())
+                            continue;
+
+                        break;
+                    }
+
+                    i = j - 1;
+                }
+                else if (step is HasLabelStep hasLabelStep1)
+                {
+                    Step newStep = hasLabelStep1;
+
+                    for (; j < steps.Length; j++)
+                    {
+                        if (steps[j] is HasLabelStep hasLabelStep2)
+                        {
+                            if (newStep is HasLabelStep newHasLabelStep)
+                            {
+                                var intersection = hasLabelStep2.Labels
+                                    .Intersect(newHasLabelStep.Labels)
+                                    .ToImmutableArray();
+
+                                newStep = intersection.Length > 0
+                                    ? new HasLabelStep(intersection)
+                                    : env.GetDiscardStep();
+                            }
+
+                            continue;
+                        }
+
+                        break;
+                    }
+
+                    AddStep(newStep, maybeSourceInstructions, stepInstructions, isSourceStep, env, recurse);
+                    i = j - 1;
+                }
+                else if (step is HasPredicateStep hasPredicateStep1)
+                {
+                    for (; j < steps.Length; j++)
+                    {
+                        if (steps[j] is HasPredicateStep hasPredicateStep2 && hasPredicateStep1.Key == hasPredicateStep2.Key)
+                        {
+                            hasPredicateStep1 = new HasPredicateStep(hasPredicateStep2.Key, hasPredicateStep1.Predicate.And(hasPredicateStep2.Predicate));
+                            continue;
+                        }
+
+                        break;
+                    }
+
+                    AddStep(hasPredicateStep1, maybeSourceInstructions, stepInstructions, isSourceStep, env, recurse);
+                    i = j - 1;
+                }
+                else if (!(step is InjectStep { Elements.Length: 1 } && i == 0 && steps.Length > 1 && (steps[1] is VStep || steps[1] is EStep)))
+                    AddStep(step, maybeSourceInstructions, stepInstructions, isSourceStep, env, recurse);
+            }
+        }
 
         private static ITransformer AddDefaultStepConverters(this ITransformer serializer) => serializer
             .Add<AddEStep>((step, env, _, recurse) => CreateInstruction("addE", recurse, env, step.Label))

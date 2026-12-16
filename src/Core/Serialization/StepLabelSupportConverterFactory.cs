@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 
 using ExRam.Gremlinq.Core.Transformation;
+using Gremlin.Net.Process.Traversal;
 
 namespace ExRam.Gremlinq.Core.Serialization
 {
@@ -21,6 +22,8 @@ namespace ExRam.Gremlinq.Core.Serialization
                 ArgumentNullException.ThrowIfNull(defer);
                 ArgumentNullException.ThrowIfNull(recurse);
 
+                var stepLabelNames = _stepLabelNames;
+
                 _stepLabelNames = null;
 
                 try
@@ -29,7 +32,7 @@ namespace ExRam.Gremlinq.Core.Serialization
                 }
                 finally
                 {
-                    _stepLabelNames = null;
+                    _stepLabelNames = stepLabelNames;
                 }
             }
         }
@@ -69,7 +72,7 @@ namespace ExRam.Gremlinq.Core.Serialization
         {
             ArgumentNullException.ThrowIfNull(environment);
 
-            if (typeof(IGremlinQueryBase).IsAssignableFrom(typeof(TSource)) && typeof(TTarget) == typeof(Traversal))
+            if (typeof(IGremlinQueryBase).IsAssignableFrom(typeof(TSource)) && typeof(TTarget) == typeof(Bytecode))
                 return Unsafe.As<IConverter<TSource, TTarget>?>(Activator.CreateInstance(typeof(DeferConverter<,>).MakeGenericType(typeof(TSource), typeof(TTarget)), environment));
 
             if (typeof(StepLabel).IsAssignableFrom(typeof(TSource)) && typeof(TTarget).IsAssignableFrom(typeof(string)))

@@ -1,8 +1,11 @@
 using ExRam.Gremlinq.Core.Execution;
 using ExRam.Gremlinq.Core.Models;
+using ExRam.Gremlinq.Core.Projections;
 using ExRam.Gremlinq.Core.Transformation;
+using ExRam.Gremlinq.Tests.Entities;
 
 using FluentAssertions;
+using Gremlin.Net.Process.Traversal;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using NSubstitute;
@@ -282,6 +285,84 @@ namespace ExRam.Gremlinq.Core.Tests
         [Fact]
         public void ConfigureModel_does_not_return_ICachingGremlinQueryEnvironment()
             => CachingGremlinQueryEnvironment.Invalid.ConfigureModel(x => x).Should().NotBeAssignableTo<ICachingGremlinQueryEnvironment>();
+
+        // ── Projection instructions ─────────────────────────────────────────────
+
+        [Fact]
+        public void GetOrAddProjectionInstructions_returns_the_stored_instructions_for_an_equal_projection_built_apart()
+        {
+            var calls = 0;
+            var environment = Wrap(GremlinQueryEnvironment.Invalid.UseModel(GraphModel.FromBaseTypes<Vertex, Edge>()));
+            var instructions = new[] { new Instruction("fold") };
+
+            var stored = environment.GetOrAddProjectionInstructions(Projection.Vertex.Fold(), (_, _) =>
+            {
+                calls++;
+                return instructions;
+            });
+
+            environment
+                .GetOrAddProjectionInstructions(Projection.Vertex.Fold(), (_, _) =>
+                {
+                    calls++;
+                    return [];
+                })
+                .Should()
+                .BeSameAs(stored)
+                .And
+                .BeSameAs(instructions);
+
+            calls
+                .Should()
+                .Be(1);
+        }
+
+        [Fact]
+        public void ConfigureLogger_starts_with_an_empty_projection_cache() => ShouldStartWithAnEmptyProjectionCache(static env => env.ConfigureLogger(static _ => NullLogger.Instance));
+
+        [Fact]
+        public void ConfigureFeatureSet_starts_with_an_empty_projection_cache() => ShouldStartWithAnEmptyProjectionCache(static env => env.ConfigureFeatureSet(static x => x));
+
+        [Fact]
+        public void ConfigureSerializer_starts_with_an_empty_projection_cache() => ShouldStartWithAnEmptyProjectionCache(static env => env.ConfigureSerializer(static x => x));
+
+        [Fact]
+        public void ConfigureOptions_starts_with_an_empty_projection_cache() => ShouldStartWithAnEmptyProjectionCache(static env => env.ConfigureOptions(static x => x));
+
+        [Fact]
+        public void ConfigureDeserializer_starts_with_an_empty_projection_cache() => ShouldStartWithAnEmptyProjectionCache(static env => env.ConfigureDeserializer(static x => x));
+
+        [Fact]
+        public void ConfigureNativeTypes_starts_with_an_empty_projection_cache() => ShouldStartWithAnEmptyProjectionCache(static env => env.ConfigureNativeTypes(static x => x));
+
+        [Fact]
+        public void ConfigureServerCompatibilityRange_starts_with_an_empty_projection_cache() => ShouldStartWithAnEmptyProjectionCache(static env => env.ConfigureServerCompatibilityRange(static x => x));
+
+        [Fact]
+        public void ConfigureDebugger_starts_with_an_empty_projection_cache() => ShouldStartWithAnEmptyProjectionCache(static env => env.ConfigureDebugger(static x => x));
+
+        [Fact]
+        public void ConfigureExecutor_starts_with_an_empty_projection_cache() => ShouldStartWithAnEmptyProjectionCache(static env => env.ConfigureExecutor(static x => x));
+
+        [Fact]
+        public void ConfigureModel_starts_with_an_empty_projection_cache() => ShouldStartWithAnEmptyProjectionCache(static env => Wrap(env.ConfigureModel(static x => x)));
+
+        private static void ShouldStartWithAnEmptyProjectionCache(Func<ICachingGremlinQueryEnvironment, IGremlinQueryEnvironment> configuration)
+        {
+            var environment = Wrap(GremlinQueryEnvironment.Invalid.UseModel(GraphModel.FromBaseTypes<Vertex, Edge>()));
+            var stored = environment.GetOrAddProjectionInstructions(Projection.Vertex.Fold(), static (_, _) => [new Instruction("fold")]);
+            var fresh = new[] { new Instruction("fold") };
+
+            configuration(environment)
+                .Should()
+                .BeAssignableTo<ICachingGremlinQueryEnvironment>()
+                .Subject
+                .GetOrAddProjectionInstructions(Projection.Vertex.Fold(), (_, _) => fresh)
+                .Should()
+                .BeSameAs(fresh)
+                .And
+                .NotBeSameAs(stored);
+        }
 
         private static ICachingGremlinQueryEnvironment Wrap(IGremlinQueryEnvironment env) => new CachingGremlinQueryEnvironment(env);
     }
