@@ -1,0 +1,6 @@
+{
+  Script: g.inject(_a).asNumber(BIGDECIMAL),
+  Bindings: {
+    _a: 36
+  }
+}

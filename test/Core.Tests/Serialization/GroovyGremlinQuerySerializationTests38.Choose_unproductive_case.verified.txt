@@ -1,0 +1,10 @@
+{
+  Script: g.inject(_a,_b,_c).choose(__.is(lt(_c))).option(_a,__.constant(_d)).option(none,__.discard()).option(unproductive,__.constant(_e)),
+  Bindings: {
+    _a: 1,
+    _b: 2,
+    _c: 3,
+    _d: one,
+    _e: unproductive
+  }
+}

@@ -1,0 +1,6 @@
+{
+  Script: g.inject(_a).asNumber(INT),
+  Bindings: {
+    _a: 36
+  }
+}
