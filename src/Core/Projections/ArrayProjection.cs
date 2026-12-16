@@ -5,12 +5,21 @@ namespace ExRam.Gremlinq.Core.Projections
     /// <summary>Represents a projection for array/folded results.</summary>
     public sealed class ArrayProjection : Projection
     {
+        private readonly int _hashCode;
         private readonly Projection _inner;
 
         internal ArrayProjection(Projection inner)
         {
             _inner = inner;
+            _hashCode = HashCode.Combine(typeof(ArrayProjection), inner);
         }
+
+        /// <summary>Determines whether <paramref name="obj"/> is an array projection of an equal inner projection.</summary>
+        /// <param name="obj">The object to compare with.</param>
+        public override bool Equals(object? obj) => obj is ArrayProjection other && _inner.Equals(other._inner);
+
+        /// <inheritdoc />
+        public override int GetHashCode() => _hashCode;
 
         /// <inheritdoc />
         public override Traversal ToTraversal(IGremlinQueryEnvironment environment)

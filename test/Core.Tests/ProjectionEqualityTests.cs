@@ -55,6 +55,11 @@ namespace ExRam.Gremlinq.Core.Tests
             .NotBe(TupleOf(("out", static __ => __.OutE()), ("id", static __ => __.Id())));
 
         [Fact]
+        public void Tuple_projections_with_another_number_of_entries_are_not_equal() => TupleOf(("out", static __ => __.Out()), ("id", static __ => __.Id()))
+            .Should()
+            .NotBe(TupleOf(("out", static __ => __.Out()), ("id", static __ => __.Id()), ("in", static __ => __.In())));
+
+        [Fact]
         public void Array_projections_of_equal_inner_projections_are_equal()
         {
             var projection = ProjectionOf(_g.V().Fold());
