@@ -379,7 +379,9 @@ type's difference shows in the contract tests of `GraphsonSupportTestsBase` (fac
 `_from_TinkerPop_3_8`) and in `Graphson{2,3}BinaryMessageSerializationTests38Base` of `test/Core.Tests`,
 for strategies and strategy types in `GraphSonBinarySupportTests` of `test/Providers.Core.Tests`,
 and where the server answers differently for it, as for stored dates, in `IntegrationTests38Base`
-and the bases that stack on it.
+and the bases that stack on it. The Groovy script for 3.8 is recorded by
+`GroovyGremlinQuerySerializationTests38` of `test/Core.Tests`, a leaf of `GroovyGremlinQuerySerializationTestsBase` that
+owns only the scripts 3.8 writes differently, plus the facts that exist only from 3.8 on.
 
 ## Coding Conventions
 
