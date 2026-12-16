@@ -2012,7 +2012,6 @@ namespace ExRam.Gremlinq.Core
         public ExRam.Gremlinq.Core.Projections.Projection Projection { get; }
         public ExRam.Gremlinq.Core.Steps.SideEffectSemantics SideEffectSemantics { get; }
         public System.ReadOnlySpan<ExRam.Gremlinq.Core.Steps.Step> Steps { get; }
-        public ExRam.Gremlinq.Core.Traversal IncludeProjection(ExRam.Gremlinq.Core.IGremlinQueryEnvironment environment) { }
         public ExRam.Gremlinq.Core.Traversal Pop() { }
         public ExRam.Gremlinq.Core.Traversal Pop(out ExRam.Gremlinq.Core.Steps.Step poppedStep) { }
         public ExRam.Gremlinq.Core.Traversal Push([System.Runtime.CompilerServices.ParamCollection] [System.Runtime.CompilerServices.ScopedRef] System.ReadOnlySpan<ExRam.Gremlinq.Core.Steps.Step> steps) { }
