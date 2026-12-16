@@ -4,7 +4,7 @@ using ExRam.Gremlinq.Tests.Infrastructure;
 
 namespace ExRam.Gremlinq.Core.Tests
 {
-    public sealed class GroovyGremlinQuerySerializationTests : QueryExecutionTestsBase, IClassFixture<GroovyGremlinQuerySerializationFixture>
+    public sealed class GroovyGremlinQuerySerializationTests : GroovyGremlinQuerySerializationTestsBase, IClassFixture<GroovyGremlinQuerySerializationFixture>, ISourceFileNameProvider<GroovyGremlinQuerySerializationTests>
     {
         public GroovyGremlinQuerySerializationTests(GroovyGremlinQuerySerializationFixture fixture) : base(
             fixture,
@@ -12,14 +12,6 @@ namespace ExRam.Gremlinq.Core.Tests
         {
         }
 
-        [Fact]
-        public Task Variable_wrap() => _g
-            .V()
-            .Properties()
-            .Properties(Enumerable
-                .Range(1, 1000)
-                .Select(x => x.ToString())
-                .ToArray())
-            .Verify();
+        public static string GetSourceFileName() => SourceFileName.OfThis();
     }
 }
