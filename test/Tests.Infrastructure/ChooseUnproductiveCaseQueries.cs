@@ -1,14 +1,14 @@
 using ExRam.Gremlinq.Core;
 
-namespace ExRam.Gremlinq.Providers.GremlinServer.Tests
+namespace ExRam.Gremlinq.Tests.Infrastructure
 {
     /// <summary>
-    /// The queries of the facts on <c>Unproductive(…)</c> of the choose builder, written once for <see cref="SerializationTests38Base"/>
-    /// and <see cref="IntegrationTests38Base"/>. They exist only from TinkerPop 3.8 on: <c>Unproductive(…)</c> throws for a server
-    /// below 3.8, which does not know <c>Pick.unproductive</c>, so they cannot be facts of <see cref="Tests.Infrastructure.QueryExecutionTestsBase"/>.
+    /// The queries of the facts on <c>Unproductive(…)</c> of the choose builder, written once for the bases of the classes that run
+    /// against TinkerPop 3.8. They exist only from 3.8 on: <c>Unproductive(…)</c> throws for a server below 3.8, which does not know
+    /// <c>Pick.unproductive</c>, so they cannot be facts of <see cref="QueryExecutionTestsBase"/>.
     /// The continuation of <c>Unproductive(…)</c> takes the place of <c>option(unproductive, fail(…))</c>.
     /// </summary>
-    internal static class ChooseUnproductiveCaseQueries
+    public static class ChooseUnproductiveCaseQueries
     {
         public static IGremlinQuery<string> UnproductiveCase(IGremlinQuerySource g) => g
             .Inject(1, 2, 3)
