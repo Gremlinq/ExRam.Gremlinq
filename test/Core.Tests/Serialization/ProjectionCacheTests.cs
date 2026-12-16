@@ -1,5 +1,7 @@
 using ExRam.Gremlinq.Core.Models;
+using ExRam.Gremlinq.Core.Projections;
 using ExRam.Gremlinq.Core.Serialization;
+using ExRam.Gremlinq.Core.Steps;
 using ExRam.Gremlinq.Core.Transformation;
 using ExRam.Gremlinq.Tests.Entities;
 using FluentAssertions;
@@ -14,6 +16,34 @@ namespace ExRam.Gremlinq.Core.Tests
         private sealed class NoConverterFactory : IConverterFactory
         {
             public IConverter<TSource, TTarget>? TryCreate<TSource, TTarget>(IGremlinQueryEnvironment environment) => null;
+        }
+
+        private sealed class SourceStepProjection : Projection
+        {
+            public override Traversal ToTraversal(IGremlinQueryEnvironment environment) => new WithSideEffectStep(new StepLabel<object>(), "value");
+
+            public override Projection Lower() => Empty;
+        }
+
+        private sealed class ExpandingStep : Step
+        {
+        }
+
+        private sealed class NestedQueryStep : Step
+        {
+            public NestedQueryStep(IGremlinQueryBase query)
+            {
+                Query = query;
+            }
+
+            public IGremlinQueryBase Query { get; }
+        }
+
+        private sealed class ExpandingStepProjection : Projection
+        {
+            public override Traversal ToTraversal(IGremlinQueryEnvironment environment) => new ExpandingStep();
+
+            public override Projection Lower() => Empty;
         }
 
         private readonly IGremlinQuerySource _g;
@@ -183,6 +213,126 @@ namespace ExRam.Gremlinq.Core.Tests
             second.StepInstructions[^1]
                 .Should()
                 .BeSameAs(first.StepInstructions[^1]);
+        }
+
+        [Fact]
+        public void An_environment_without_cache_serializes_the_projection_uncached()
+        {
+            var environment = GremlinQueryEnvironment.Invalid
+                .UseModel(GraphModel.FromBaseTypes<Vertex, Edge>());
+
+            var first = environment.Serializer
+                .TransformTo<Bytecode>()
+                .From(_g.V<RichVertex>(), environment);
+
+            var second = environment.Serializer
+                .TransformTo<Bytecode>()
+                .From(_g.V<RichVertex>(), environment);
+
+            second
+                .Should()
+                .BeEquivalentTo(first, Strictly)
+                .And
+                .BeEquivalentTo(Serialize(_g.V<RichVertex>()), Strictly);
+
+            second.StepInstructions[^1]
+                .Should()
+                .NotBeSameAs(first.StepInstructions[^1]);
+        }
+
+        [Fact]
+        public void A_projection_without_steps_appends_no_instructions()
+        {
+            var expected = new Bytecode();
+
+            expected.AddStep("V");
+            expected.AddStep("hasLabel", nameof(RichVertex));
+
+            Serialize(_g
+                    .V<RichVertex>()
+                    .AsAdmin()
+                    .ConfigureSteps<IGremlinQueryBase>(static traversal => traversal, static _ => Projection.Value))
+                .Should()
+                .BeEquivalentTo(expected, Strictly);
+        }
+
+        [Fact]
+        public void A_query_serialized_inside_another_leaves_the_step_label_names_of_the_outer_query()
+        {
+            var g = _g
+                .ConfigureEnvironment(static env => env
+                    .ConfigureSerializer(static serializer => serializer
+                        .Add(ConverterFactory.Create<NestedQueryStep, Instruction>(static (step, _, _, recurse) => new Instruction("nested", recurse
+                            .TransformTo<Bytecode>()
+                            .From(step.Query, step.Query.AsAdmin().Environment))))));
+
+            var inner = g
+                .V<RichVertex>()
+                .AsAdmin()
+                .ConfigureSteps<IGremlinQueryBase>(static traversal => traversal.Push(new AsStep(new StepLabel<object>())));
+
+            var outer = g
+                .V<RichVertex>()
+                .AsAdmin()
+                .ConfigureSteps<IGremlinQueryBase>(traversal => traversal.Push(new AsStep(new StepLabel<object>()), new NestedQueryStep(inner), new AsStep(new StepLabel<object>())));
+
+            var bytecode = Serialize(outer);
+
+            AsLabelsOf(bytecode)
+                .Should()
+                .Equal("_a", "_b");
+
+            AsLabelsOf((Bytecode)bytecode.StepInstructions.Single(static instruction => instruction.OperatorName == "nested").Arguments[0]!)
+                .Should()
+                .Equal("_a");
+        }
+
+        [Fact]
+        public void A_projection_with_a_source_step_throws()
+        {
+            var query = _g
+                .V<RichVertex>()
+                .AsAdmin()
+                .ConfigureSteps<IGremlinQueryBase>(static traversal => traversal, static _ => new SourceStepProjection());
+
+            query
+                .Invoking(static query => Serialize(query))
+                .Should()
+                .Throw<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void A_projection_with_a_step_that_expands_to_a_source_step_throws()
+        {
+            var query = _g
+                .ConfigureEnvironment(static env => env
+                    .ConfigureSerializer(static serializer => serializer
+                        .Add(ConverterFactory.Create<ExpandingStep, Traversal>(static (_, _, _, _) => new WithSideEffectStep(new StepLabel<object>(), "value")))))
+                .V<RichVertex>()
+                .AsAdmin()
+                .ConfigureSteps<IGremlinQueryBase>(static traversal => traversal, static _ => new ExpandingStepProjection());
+
+            query
+                .Invoking(static query => Serialize(query))
+                .Should()
+                .Throw<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void A_traversal_requested_as_object_serializes_to_Bytecode()
+        {
+            var environment = _g
+                .AsAdmin()
+                .Environment;
+
+            environment.Serializer
+                .TryTransform(_g.V<RichVertex>().Out().ToTraversal(), environment, out object? maybeSerialized)
+                .Should()
+                .BeTrue();
+
+            maybeSerialized
+                .Should()
+                .BeOfType<Bytecode>();
         }
 
         private void ShouldSerializeAsOnAFreshEnvironment(Func<IGremlinQuerySource, IGremlinQueryBase> queryFactory)

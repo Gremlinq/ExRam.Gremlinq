@@ -90,23 +90,6 @@ namespace ExRam.Gremlinq.Core
             return new(_steps, _writeStepsCount, projection);
         }
 
-        /// <summary>Appends the projection's steps to the traversal and clears the projection.</summary>
-        /// <param name="environment">The query environment.</param>
-        public Traversal IncludeProjection(IGremlinQueryEnvironment environment)
-        {
-            ArgumentNullException.ThrowIfNull(environment);
-
-            if (Projection != Projection.Empty)
-            {
-                var projectionTraversal = Projection.ToTraversal(environment);
-
-                if (projectionTraversal.Count > 0)
-                    return new Traversal(_steps.Push(projectionTraversal.Steps), _writeStepsCount, Projection.Empty);
-            }
-
-            return this;
-        }
-
         /// <summary>Implicitly wraps a single step into a traversal.</summary>
         /// <param name="step">The step to wrap.</param>
         public static implicit operator Traversal(Step step) => Create(1, step, static (span, step) => span[0] = step);

@@ -4,7 +4,9 @@ using System.Collections.Immutable;
 using System.Reflection;
 using ExRam.Gremlinq.Core.Execution;
 using ExRam.Gremlinq.Core.Models;
+using ExRam.Gremlinq.Core.Projections;
 using ExRam.Gremlinq.Core.Transformation;
+using Gremlin.Net.Process.Traversal;
 using Microsoft.Extensions.Logging;
 
 namespace ExRam.Gremlinq.Core
@@ -16,6 +18,7 @@ namespace ExRam.Gremlinq.Core
         private readonly IGremlinQueryEnvironment _environment;
         private readonly ConcurrentDictionary<MemberInfo, MemberMetadata> _members;
         private readonly ConcurrentDictionary<Type, (PropertyInfo propertyInfo, MemberMetadata metadata)[]> _typeProperties;
+        private readonly ConcurrentDictionary<Projection, Instruction[]> _projectionInstructions = new();
 
         public CachingGremlinQueryEnvironment(IGremlinQueryEnvironment environment) : this(environment, new(), new(), environment.Model.VerticesModel.ElementTypes.Concat(environment.Model.EdgesModel.ElementTypes).ToFrozenSet(), environment.NativeTypes.ToFrozenSet())
         {
@@ -69,6 +72,9 @@ namespace ExRam.Gremlinq.Core
                     .OrderBy(static x => x.metadata.Key)
                     .ToArray(),
                 this);
+
+        public Instruction[] GetOrAddProjectionInstructions(Projection projection, Func<Projection, IGremlinQueryEnvironment, Instruction[]> factory) => _projectionInstructions
+            .GetOrAdd(projection, factory, (IGremlinQueryEnvironment)this);
 
         public MemberMetadata GetMetadata(MemberInfo member) => _members.GetOrAdd(
             member,
