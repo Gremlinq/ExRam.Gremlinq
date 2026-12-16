@@ -2433,6 +2433,8 @@ namespace ExRam.Gremlinq.Core.Projections
 {
     public sealed class ArrayProjection : ExRam.Gremlinq.Core.Projections.Projection
     {
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
         public override ExRam.Gremlinq.Core.Projections.Projection Lower() { }
         public override ExRam.Gremlinq.Core.Traversal ToTraversal(ExRam.Gremlinq.Core.IGremlinQueryEnvironment environment) { }
         public ExRam.Gremlinq.Core.Projections.Projection Unfold() { }
@@ -2460,6 +2462,8 @@ namespace ExRam.Gremlinq.Core.Projections
     }
     public sealed class GroupProjection : ExRam.Gremlinq.Core.Projections.Projection
     {
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
         public override ExRam.Gremlinq.Core.Projections.Projection Lower() { }
         public override ExRam.Gremlinq.Core.Traversal ToTraversal(ExRam.Gremlinq.Core.IGremlinQueryEnvironment environment) { }
     }
@@ -2482,6 +2486,8 @@ namespace ExRam.Gremlinq.Core.Projections
     }
     public sealed class TupleProjection : ExRam.Gremlinq.Core.Projections.Projection
     {
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
         public override ExRam.Gremlinq.Core.Projections.Projection Lower() { }
         public ExRam.Gremlinq.Core.Projections.Projection Select(System.Collections.Immutable.ImmutableArray<ExRam.Gremlinq.Core.Key> keys) { }
         public override ExRam.Gremlinq.Core.Traversal ToTraversal(ExRam.Gremlinq.Core.IGremlinQueryEnvironment environment) { }
