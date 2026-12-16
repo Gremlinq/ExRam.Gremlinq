@@ -6,12 +6,46 @@ namespace ExRam.Gremlinq.Core.Projections
     /// <summary>Represents a projection for tuple (multi-column) results.</summary>
     public sealed class TupleProjection : Projection
     {
+        private readonly int _hashCode;
         private readonly (string Key, Projection Projection)[] _projections;
 
         internal TupleProjection((string Key, Projection Projection)[] projections)
         {
             _projections = projections;
+
+            var hashCode = new HashCode();
+
+            hashCode.Add(typeof(TupleProjection));
+
+            foreach (var (key, projection) in projections)
+            {
+                hashCode.Add(key, StringComparer.Ordinal);
+                hashCode.Add(projection);
+            }
+
+            _hashCode = hashCode.ToHashCode();
         }
+
+        /// <summary>Determines whether <paramref name="obj"/> is a tuple projection with the same keys and equal projections in the same order.</summary>
+        /// <param name="obj">The object to compare with.</param>
+        public override bool Equals(object? obj)
+        {
+            if (obj is TupleProjection other && other._projections.Length == _projections.Length)
+            {
+                for (var i = 0; i < _projections.Length; i++)
+                {
+                    if (!string.Equals(_projections[i].Key, other._projections[i].Key, StringComparison.Ordinal) || !_projections[i].Projection.Equals(other._projections[i].Projection))
+                        return false;
+                }
+
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <inheritdoc />
+        public override int GetHashCode() => _hashCode;
 
         /// <summary>Selects a subset of projections by key.</summary>
         /// <param name="keys">The keys to select.</param>

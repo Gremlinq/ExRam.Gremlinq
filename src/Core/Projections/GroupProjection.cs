@@ -6,6 +6,7 @@ namespace ExRam.Gremlinq.Core.Projections
     /// <summary>Represents a projection for grouped key-value results.</summary>
     public sealed class GroupProjection : Projection
     {
+        private readonly int _hashCode;
         private readonly Projection _keyProjection;
         private readonly Projection _valueProjection;
 
@@ -13,7 +14,15 @@ namespace ExRam.Gremlinq.Core.Projections
         {
             _keyProjection = keyProjection;
             _valueProjection = valueProjection;
+            _hashCode = HashCode.Combine(typeof(GroupProjection), keyProjection, valueProjection);
         }
+
+        /// <summary>Determines whether <paramref name="obj"/> is a group projection with equal key and value projections.</summary>
+        /// <param name="obj">The object to compare with.</param>
+        public override bool Equals(object? obj) => obj is GroupProjection other && _keyProjection.Equals(other._keyProjection) && _valueProjection.Equals(other._valueProjection);
+
+        /// <inheritdoc />
+        public override int GetHashCode() => _hashCode;
 
         /// <inheritdoc />
         public override Traversal ToTraversal(IGremlinQueryEnvironment environment)
