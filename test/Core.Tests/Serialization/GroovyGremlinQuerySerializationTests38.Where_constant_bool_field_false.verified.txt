@@ -1,0 +1,6 @@
+{
+  Script: g.inject(_a).discard(),
+  Bindings: {
+    _a: 42
+  }
+}

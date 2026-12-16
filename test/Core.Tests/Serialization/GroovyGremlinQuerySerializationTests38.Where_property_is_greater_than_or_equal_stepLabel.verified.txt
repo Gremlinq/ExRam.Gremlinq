@@ -1,0 +1,9 @@
+{
+  Script: g.inject(_a).as(_b).V().hasLabel(_c).where(__.values(_d).where(gte(_b))).values(_d),
+  Bindings: {
+    _a: 20,
+    _b: _a,
+    _c: RichVertex,
+    _d: Age
+  }
+}

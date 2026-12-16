@@ -1,0 +1,7 @@
+{
+  Script: g.V().filter(__.properties()).choose(__.values()).option(none,__.constant(_a)).option(unproductive,__.fail(_b)),
+  Bindings: {
+    _a: 1,
+    _b: The choice traversal of choose() yielded nothing
+  }
+}

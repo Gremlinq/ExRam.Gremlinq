@@ -1,0 +1,9 @@
+{
+  Script: g.inject(_a,_b).choose(__.identity()).option(_a,__.constant(_c)).option(none,__.discard()).option(unproductive,__.fail(_d)),
+  Bindings: {
+    _a: 3,
+    _b: 5,
+    _c: 1,
+    _d: The choice traversal of choose() yielded nothing
+  }
+}

@@ -1,0 +1,6 @@
+{
+  Script: g.inject(_a).asNumber(BYTE),
+  Bindings: {
+    _a: 200
+  }
+}
