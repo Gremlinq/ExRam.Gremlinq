@@ -651,6 +651,22 @@ namespace ExRam.Gremlinq.Core.Tests
             .Debug());
 
         [Fact]
+        public Task Coalesce_with_a_discarding_branch_keeps_the_outer_projection() => Verify(_g
+            .V<RichVertex>()
+            .Coalesce(
+                __ => __.Out().OfType<RichVertex>(),
+                __ => __.Out().OfType<RichVertex>().Discard())
+            .Debug());
+
+        [Fact]
+        public Task Union_with_a_discarding_branch_keeps_the_outer_projection() => Verify(_g
+            .V<RichVertex>()
+            .Union(
+                __ => __.Out().OfType<RichVertex>(),
+                __ => __.Out().OfType<RichVertex>().Discard())
+            .Debug());
+
+        [Fact]
         public void Optional_with_a_failing_branch_keeps_the_projection_of_the_query() => _g
             .V<RichVertex>()
             .Optional(__ => __.Fail())
