@@ -219,6 +219,17 @@ namespace ExRam.Gremlinq.Core.Tests
             .Should()
             .Throw<InvalidCastException>();
 
+        // A null source is declined, and the exception names the type it was asked for from, since a
+        // null has no type of its own.
+        [Fact]
+        public void From_throws_on_a_null_source() => Transformer.Empty
+            .Invoking(transformer => transformer
+                .TransformTo<string>()
+                .From<Uri?>(null, GremlinQueryEnvironment.Invalid))
+            .Should()
+            .Throw<InvalidCastException>()
+            .WithMessage($"Cannot convert {typeof(Uri)} to {typeof(string)}.");
+
         [Fact]
         public void ConverterKey_equals_an_object_with_the_same_parts()
         {

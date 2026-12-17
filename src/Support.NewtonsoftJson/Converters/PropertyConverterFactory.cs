@@ -87,8 +87,14 @@ namespace ExRam.Gremlinq.Support.NewtonsoftJson
 
             protected override void SetMembers(TProperty property, JObject source, ITransformer recurse)
             {
+                // An id is read as an object, which a token always is, so it is never declined - and
+                // if it were, TryFrom would answer null, which is what the id is then.
                 if (source.TryGetValue("id", StringComparison.OrdinalIgnoreCase, out var idToken))
-                    IdSetter(property, recurse.TransformTo<object>().TryFrom(idToken, Environment, out var id) ? id : null);
+                {
+                    _ = recurse.TransformTo<object>().TryFrom(idToken, Environment, out var id);
+
+                    IdSetter(property, id);
+                }
 
                 if (source.TryGetValue("label", StringComparison.OrdinalIgnoreCase, out var labelToken))
                     LabelSetter(property, recurse.TransformTo<string>().TryFrom(labelToken, Environment, out var label) ? label : null);

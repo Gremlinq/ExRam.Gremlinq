@@ -27,6 +27,8 @@ namespace ExRam.Gremlinq.Core.Transformation
 
             public bool TryFrom<TSource>(TSource source, IGremlinQueryEnvironment environment, out object? value) => ((TryFromDelegate<TSource>)GetDelegate(typeof(TSource), _type))(_deserializer, source, environment, out value);
 
+            // A method of its own rather than a lambda: the dictionary already keeps one delegate per
+            // pair of types, so the compiler's cache for a static lambda would only ever be filled.
             private static Delegate GetDelegate(Type sourceType, Type targetType) => TryFromDelegates
                 .GetOrAdd(
                     (sourceType, targetType),
@@ -34,13 +36,13 @@ namespace ExRam.Gremlinq.Core.Transformation
                     {
                         var (sourceType, targetType) = tuple;
 
-                        return (Delegate)typeof(TransformToBuilderForType)
-                            .GetMethod(nameof(CreateTryFrom), BindingFlags.Static | BindingFlags.NonPublic)!
+                        return typeof(TransformToBuilderForType)
+                            .GetMethod(nameof(TryFromCore), BindingFlags.Static | BindingFlags.NonPublic)!
                             .MakeGenericMethod(sourceType, targetType)
-                            .Invoke(null, [])!;
+                            .CreateDelegate(typeof(TryFromDelegate<>).MakeGenericType(sourceType));
                     });
 
-            private static TryFromDelegate<TSource> CreateTryFrom<TSource, TTarget>() => static (ITransformer deserializer, TSource source, IGremlinQueryEnvironment environment, out object? value) =>
+            private static bool TryFromCore<TSource, TTarget>(ITransformer deserializer, TSource source, IGremlinQueryEnvironment environment, out object? value)
             {
                 if (deserializer.TryTransform<TSource, TTarget>(source, environment, out var target))
                 {
@@ -50,7 +52,7 @@ namespace ExRam.Gremlinq.Core.Transformation
 
                 value = null;
                 return false;
-            };
+            }
         }
 
         public static TransformToBuilderForType TransformTo(this ITransformer deserializer, Type type) => new(deserializer, type);
