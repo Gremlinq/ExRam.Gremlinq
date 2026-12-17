@@ -667,6 +667,14 @@ namespace ExRam.Gremlinq.Core.Tests
             .Debug());
 
         [Fact]
+        public Task Discard_leaves_the_outer_projection_out_of_the_query() => Verify(_g
+            .V<RichVertex>()
+            .Out()
+            .OfType<RichVertex>()
+            .Discard()
+            .Debug());
+
+        [Fact]
         public void Optional_with_a_failing_branch_keeps_the_projection_of_the_query() => _g
             .V<RichVertex>()
             .Optional(__ => __.Fail())

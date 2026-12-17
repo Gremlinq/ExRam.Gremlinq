@@ -7,12 +7,8 @@
       g: g
     },
     bindings: {
-      _a: SiblingVertex,
-      _b: id,
-      _c: label,
-      _d: properties,
-      _e: value
+      _a: SiblingVertex
     },
-    gremlin: g.V().hasLabel(_a).none().project(_b,_c,_d).by(id).by(label).by(__.properties().group().by(label).by(__.project(_b,_c,_e,_d).by(id).by(label).by(value).by(__.valueMap()).fold()))
+    gremlin: g.V().hasLabel(_a).none()
   }
 }

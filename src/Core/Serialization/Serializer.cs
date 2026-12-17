@@ -123,7 +123,9 @@ namespace ExRam.Gremlinq.Core.Serialization
                         .TransformTo<Bytecode>()
                         .From(traversal, env);
 
-                    if (traversal.Projection != Projection.Empty)
+                    // No step after none(), discard() or fail() runs, so the outer projection is left out.
+                    // Only the last step of the outermost traversal counts.
+                    if (traversal.Projection != Projection.Empty && !traversal.IsUnproductive())
                     {
                         bytecode.StepInstructions.AddRange(env is ICachingGremlinQueryEnvironment cachingEnvironment && ReferenceEquals(recurse, env.Serializer)
                             ? cachingEnvironment.GetOrAddProjectionInstructions(traversal.Projection, static (projection, env) => GetProjectionInstructions(projection, env, env.Serializer))
