@@ -25,6 +25,7 @@ namespace ExRam.Gremlinq.Benchmarks
         private IGremlinQueryBase _addV = null!;
         private IGremlinQueryBase _project = null!;
         private IGremlinQueryBase _subTraversal = null!;
+        private IGremlinQueryBase _deepProjection = null!;
         private IGremlinQueryEnvironment _environment = null!;
         private IGremlinQueryEnvironment _environmentWithoutProjection = null!;
 
@@ -57,6 +58,7 @@ namespace ExRam.Gremlinq.Benchmarks
                     .By(__ => __.Label())
                     .By(__ => __.Values(x => x.Age)));
             _subTraversal = _g.V<RichVertex>().Where(__ => __.Out<RichEdge>());
+            _deepProjection = DeepProjection(_g);
         }
 
         [Benchmark]
@@ -86,6 +88,10 @@ namespace ExRam.Gremlinq.Benchmarks
         [Benchmark]
         public Bytecode Sub_traversal_to_bytecode() => Serialize<Bytecode>(_subTraversal);
 
+        // A projection that nests tuples, arrays and groups, whose steps outnumber those of the query.
+        [Benchmark]
+        public Bytecode Deep_projection_to_bytecode() => Serialize<Bytecode>(_deepProjection);
+
         [Benchmark]
         public RequestMessage Where_one_to_request_message() => Serialize<RequestMessage>(_whereOne);
 
@@ -95,6 +101,31 @@ namespace ExRam.Gremlinq.Benchmarks
         // Builds the query first, so that its first serialization is measured along with the build.
         [Benchmark]
         public Bytecode Build_and_serialize_where_one_to_bytecode() => Serialize<Bytecode>(_g.V<RichVertex>().Where(x => x.Age == 25));
+
+        // Builds the query with the deep projection first, so that a projection built apart from an
+        // equal one is measured along with the build.
+        [Benchmark]
+        public Bytecode Build_and_serialize_deep_projection_to_bytecode() => Serialize<Bytecode>(DeepProjection(_g));
+
+        private static IGremlinQueryBase DeepProjection(IGremlinQuerySource g) => g
+            .V<RichVertex>()
+            .Project(_ => _
+                .ToDynamic()
+                .By("vertices", __ => __.Out().Fold())
+                .By("groups", __ => __
+                    .Out()
+                    .Group(___ => ___
+                        .ByKey(____ => ____.Label())
+                        .ByValue(____ => ____.OutE().Fold())))
+                .By("nested", __ => __
+                    .Project(___ => ___
+                        .ToDynamic()
+                        .By("first", ____ => ____
+                            .Project(_____ => _____
+                                .ToDynamic()
+                                .By("out", ______ => ______.Out())
+                                .By("id", ______ => ______.Id())))
+                        .By("edges", ____ => ____.OutE().Fold()))));
 
         private TTarget Serialize<TTarget>(IGremlinQueryBase query) => _environment.Serializer
             .TransformTo<TTarget>()
